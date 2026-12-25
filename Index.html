@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Farm book</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Sofia+Sans+Condensed:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1511);--ink:light-dark(#141a15,#ecf1ea);--mute:light-dark(#5b665d,#a3ada4);
+--line:light-dark(#e3e7e1,#263029);--soft:light-dark(#f3f6f1,#18201a);
+--green:#1d4a2c;--green2:light-dark(#2d6b41,#6fbf86);--wheat:#f2c230;--red:light-dark(#b3261e,#ff8a80);--pos:light-dark(#1f7a3d,#7fd497)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.05;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,4vw)}
+header.top{background:var(--green);color:#fff}
+header.top .wrap{display:flex;align-items:center;gap:16px;padding-block:18px 10px;flex-wrap:wrap}
+header.top h1{font-size:clamp(32px,5vw,46px);flex:1}
+header.top svg{width:150px;height:56px;flex:none}
+nav{background:var(--green);position:sticky;top:0;z-index:5;border-bottom:3px solid var(--wheat)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto;padding-block:6px}
+nav a{flex:none;color:#dfe9e1;text-decoration:none;padding:10px 14px;border-radius:8px;font-weight:600;min-height:44px;display:flex;align-items:center}
+nav a[aria-current]{background:var(--wheat);color:#1b1b12}
+nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--wheat);outline-offset:2px}
+button,.btn{font:inherit;font-weight:600;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}
+button.pri{background:var(--green2);border-color:transparent;color:#fff}
+:root:not([data-theme=light]) button.pri{color:light-dark(#fff,#0f1511)}
+button.ghost{background:none;border-color:transparent;padding:6px 10px;min-height:40px;color:var(--mute)}
+button.ghost:hover{color:var(--ink);background:var(--soft)}
+a.btn{display:inline-flex;align-items:center;text-decoration:none}
+button.dl2{background:none;color:#fff;border-color:#ffffff66}
+.dl[hidden]{display:none}
+button.dl,a.dl{background:var(--wheat);color:#1b1b12;border-color:transparent}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid light-dark(#c9d0c6,#3a453c);border-radius:8px;padding:10px 12px;min-height:44px;width:100%}
+textarea{min-height:80px;resize:vertical}
+label{display:block;font-size:14px;font-weight:600;color:var(--mute)}
+label>input,label>select,label>textarea{margin-top:4px}
+main{padding-block:24px 64px}
+section.page{display:none}section.page.on{display:block}
+.bar{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin-bottom:20px}
+.bar h2{font-size:clamp(32px,4.4vw,44px);flex:1 1 220px}
+.bar label{flex:0 1 200px}
+.blk{margin-top:28px}
+.blk>.hd{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.blk>.hd h3{font-size:26px}
+.blk>.hd .sum{color:var(--mute);flex:1}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:start;font-size:13px;font-weight:600;color:var(--mute);border-bottom:2px solid var(--line);padding:8px 10px;white-space:nowrap}
+td{border-bottom:1px solid var(--line);padding:8px 10px;vertical-align:top}
+td.n,th.n{text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.act{white-space:nowrap;width:1%;text-align:end;padding-block:2px}
+td.note{color:var(--mute);max-width:280px}
+tr.done td{color:var(--mute);text-decoration:line-through}
+.neg{color:var(--red)}.pos{color:var(--pos)}
+.ptabs{display:flex;gap:8px;padding-bottom:6px}
+.ptabs button{flex:none;display:flex;flex-direction:column;align-items:flex-start;gap:0;text-align:start;padding:8px 16px;line-height:1.3}
+.ptabs button span{font-size:13px;font-weight:500;color:var(--mute)}
+.ptabs button[aria-selected=true]{background:var(--green2);color:#fff;border-color:transparent}
+.ptabs button[aria-selected=true] span{color:#e6f2e9}
+.ptabs button.fin b{font-weight:500}
+.ptabs .new{border-style:dashed;justify-content:center}
+.phead{display:flex;gap:20px;justify-content:space-between;align-items:flex-end;flex-wrap:wrap}
+.ptot{text-align:end}
+.pbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.sal{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:16px}
+.tag{display:inline-block;font-size:13px;padding:1px 8px;border-radius:99px;background:var(--soft);border:1px solid var(--line);white-space:nowrap}
+.empty{padding:22px;border:1px dashed var(--line);border-radius:10px;color:var(--mute);text-align:center}
+.banner{background:var(--wheat);color:#1b1b12;padding:10px 16px;border-radius:8px;margin-bottom:16px;font-weight:500}
+.banner:empty{display:none}
+/* dashboard */
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:start}
+.big{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;font-size:clamp(48px,8vw,88px);line-height:1}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;margin-top:22px}
+.card{background:var(--soft);border-radius:12px;padding:16px 18px}
+.card h3{font-size:24px;margin-bottom:8px}
+.card dl{margin:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}
+.card dt{color:var(--mute)}.card dd{margin:0;text-align:end;font-variant-numeric:tabular-nums;font-weight:600}
+.card .tot{border-top:2px solid var(--line);padding-top:6px;font-size:18px}
+.chart .row{display:grid;grid-template-columns:70px minmax(0,1fr);gap:10px;align-items:center;margin-bottom:10px}
+.chart .m{font-size:14px;color:var(--mute)}
+.chart .tr{position:relative;height:14px;margin:3px 0}
+.chart .tr i{position:absolute;top:0;bottom:0;border-radius:3px}
+.chart .ax{position:absolute;top:-4px;bottom:-4px;width:1px;background:var(--line)}
+.chart .lb{font-size:13px;color:var(--mute);display:flex;justify-content:space-between;gap:8px}
+.key{display:flex;gap:16px;font-size:14px;color:var(--mute);margin-bottom:12px;flex-wrap:wrap}
+.key b{display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:6px;vertical-align:-1px}
+.list{list-style:none;padding:0;margin:0}
+.list li{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.list li .d{flex:none;width:92px;font-size:14px;color:var(--mute)}
+.list li .late{color:var(--red);font-weight:600}
+/* dialog */
+dialog{border:0;border-radius:14px;padding:0;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--bg);color:var(--ink);box-shadow:0 20px 60px #0006}
+dialog::backdrop{background:#0008}
+dialog form{padding:20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+dialog h3{font-size:28px;grid-column:1/-1}
+dialog .full{grid-column:1/-1}
+dialog .btns{grid-column:1/-1;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:8px}
+dialog h4{font-size:16px}
+.chk{display:flex;gap:10px;align-items:center;font-size:16px;color:var(--ink)}
+.chk input{width:22px;height:22px;min-height:0;margin:0}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 8px 8px 18px;border-radius:10px;display:none;gap:12px;align-items:center;z-index:20;max-width:calc(100vw - 24px)}
+#toast.on{display:flex}
+#toast button{background:var(--wheat);color:#1b1b12;border:0}
+.note-sm{font-size:14px;color:var(--mute)}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}header.top svg{display:none}}
+@media(max-width:600px){header.top h1{flex-basis:100%}header.top .btn,header.top button{flex:1}}
+@media(max-width:600px){dialog form{grid-template-columns:minmax(0,1fr)}
+table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em;text-align:start;max-width:none}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;white-space:normal;color:var(--mute);font-size:13px}.stack td:empty{display:none}.stack td.act{padding-inline-start:0;text-align:start}.stack td.act::before{display:none}}
+body.ro [data-add],body.ro [data-edit],body.ro [data-del]{display:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top"><div class="wrap">
+<h1>Farm book</h1>
+<svg viewBox="0 0 150 56" aria-hidden="true">
+<path d="M0 50 Q75 36 150 50 V56 H0Z" fill="#2d6b41"/>
+<g stroke="#f2c230" stroke-width="2" stroke-linecap="round"><path d="M100 46v-16M108 46v-18M116 46v-15M124 46v-19M132 46v-16M140 46v-18"/></g>
+<g fill="#f2c230"><ellipse cx="100" cy="29" rx="2.4" ry="5"/><ellipse cx="108" cy="27" rx="2.4" ry="5"/><ellipse cx="116" cy="30" rx="2.4" ry="5"/><ellipse cx="124" cy="26" rx="2.4" ry="5"/><ellipse cx="132" cy="29" rx="2.4" ry="5"/><ellipse cx="140" cy="27" rx="2.4" ry="5"/></g>
+<g fill="#fff"><path d="M14 22 Q16 16 26 17 H58 Q66 17 68 24 L70 34 Q70 38 66 38 H62 V48 H57 V39 H28 V48 H23 V38 Q16 36 14 30Z"/><path d="M66 20 Q74 14 80 18 L84 24 Q84 30 78 30 L72 30Z"/></g>
+<g fill="#141a15"><path d="M32 20 q8 -2 10 6 q-2 6 -10 4z"/><path d="M50 26 q6 -3 8 4 q-4 5 -8 2z"/><circle cx="78" cy="22" r="1.4"/></g>
+<path d="M75 15 l-2 -5 M80 16 l3 -4" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+</svg>
+<button id="refresh" type="button" class="dl2">Refresh</button><a class="btn dl" id="sheet" href="#" target="_blank" rel="noopener" hidden>Open Google Sheet</a>
+</div></header>
+<nav aria-label="Pages"><div class="wrap" id="nav">
+<a href="#dashboard">Dashboard</a><a href="#cattle">Cattle</a><a href="#milk-feed">Milk &amp; feed</a><a href="#land-crops">Land &amp; crops</a><a href="#workers">Workers</a><a href="#cash-flow">Cash flow</a><a href="#projects">Projects</a><a href="#salary">My salary</a><a href="#reminders">Reminders</a>
+</div></nav>
+
+<main class="wrap">
+<div class="banner" id="banner" role="status"></div>
+
+<section class="page" id="p-dashboard">
+<div class="bar"><h2 id="dtitle">This month</h2><label>Month<select id="dmonth"></select></label></div>
+<div id="dash"></div>
+</section>
+
+<section class="page" id="p-cattle">
+<div class="bar"><h2>Cattle</h2><label>Search<input id="q-cattle" type="search" placeholder="Tag, name, breed"></label></div>
+<div id="o-cattle"></div>
+</section>
+
+<section class="page" id="p-milk-feed">
+<div class="bar"><h2>Milk &amp; feed</h2><label>Month<select id="m-milk-feed" class="msel"></select></label><label>Search<input id="q-milk-feed" type="search" placeholder="Animal, feed, buyer"></label></div>
+<div id="o-milk-feed"></div>
+</section>
+
+<section class="page" id="p-land-crops">
+<div class="bar"><h2>Land &amp; crops</h2><label>Month (for money)<select id="m-land-crops" class="msel"></select></label><label>Search<input id="q-land-crops" type="search" placeholder="Plot, crop, owner"></label></div>
+<div id="o-land-crops"></div>
+</section>
+
+<section class="page" id="p-workers">
+<div class="bar"><h2>Workers</h2><label>Month<select id="m-workers" class="msel"></select></label><label>Search<input id="q-workers" type="search" placeholder="Name, job"></label></div>
+<div id="o-workers"></div>
+</section>
+
+<section class="page" id="p-cash-flow">
+<div class="bar"><h2>Cash flow</h2><label>Entries month<select id="m-cash-flow" class="msel"></select></label><label>Search<input id="q-cash-flow" type="search" placeholder="Person"></label></div>
+<div id="o-cash-flow"></div>
+</section>
+
+<section class="page" id="p-projects">
+<div class="bar"><h2>Projects</h2><label>Search<input id="q-projects" type="search" placeholder="Item, paid to, comment"></label></div>
+<div id="o-projects"></div>
+</section>
+
+<section class="page" id="p-salary">
+<div class="bar"><h2>My salary</h2><label>Month<select id="m-salary" class="msel"></select></label><label>Search<input id="q-salary" type="search" placeholder="Spent on, note"></label></div>
+<div id="o-salary"></div>
+</section>
+
+<section class="page" id="p-reminders">
+<div class="bar"><h2>Reminders &amp; notes</h2><label>Search<input id="q-reminders" type="search" placeholder="Title, details"></label></div>
+<div id="o-reminders"></div>
+</section>
+</main>
+
+<footer class="wrap note-sm" style="padding-block:0 28px">Farm book · version <span id="ver">2026-12-25</span></footer>
+
+<dialog id="dlg"><form id="frm" novalidate></form></dialog>
+<dialog id="ask"><form id="askf"><h3>Delete this entry?</h3><p class="full" id="askt"></p><div class="btns"><button type="button" id="askno">Keep</button><button type="submit" class="pri" id="askyes">Delete</button></div></form></dialog>
+<div id="toast" role="status"><span id="toastt"></span><button type="button" id="undo">Undo</button></div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const ymNow=()=>today().slice(0,7);
+const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MFULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const fd=s=>{if(!s)return'';const[y,m,d]=s.split('-');return (d?+d+' ':'')+MN[+m-1]+' '+y};
+const fym=s=>{const[y,m]=s.split('-');return MFULL[+m-1]+' '+y};
+const num=v=>{const n=parseFloat(v);return isFinite(n)?n:0};
+// Typed numbers: "4,5" and "4.5" both mean four and a half; "30,000" means thirty thousand.
+const parseIn=v=>{let t=String(v??'').trim().replace(/\s/g,'');if(t==='')return '';
+ if(t.includes(',')&&t.includes('.'))t=t.replace(/,/g,'');
+ else if(/^-?\d{1,3}(,\d{3})+$/.test(t))t=t.replace(/,/g,'');
+ else t=t.replace(',','.');
+ return /^-?(\d+\.?\d*|\.\d+)$/.test(t)?parseFloat(t):NaN};
+const rs=v=>{const n=Math.round(num(v));return (n<0?'−':'')+'Rs '+Math.abs(n).toLocaleString('en-PK')};
+const qty=v=>v===''||v==null?'':num(v).toLocaleString('en-PK',{maximumFractionDigits:2});
+const sign=v=>v<0?'neg':v>0?'pos':'';
+const addDays=(s,n)=>{const[y,m,d]=s.split('-').map(Number);const t=new Date(y,m-1,d+n);return t.getFullYear()+'-'+pad(t.getMonth()+1)+'-'+pad(t.getDate())};
+const prevYm=(ym,k)=>{let[y,m]=ym.split('-').map(Number);m-=k;while(m<1){m+=12;y--}return y+'-'+pad(m)};
+
+/* ---------- data model ---------- */
+const LEDGER=[{v:'give',l:'They owe me (I gave / sold on credit)'},{v:'take',l:'I owe them (I took / bought on credit)'},{v:'recv',l:'Received from them'},{v:'paid',l:'Paid to them'}];
+const T={
+cattle:{name:'Animal',fields:[
+ {k:'name',l:'Name',t:'text',req:1},{k:'tag',l:'Tag / number',t:'text'},
+ {k:'kind',l:'Type',t:'sel',o:['Cow','Buffalo','Heifer','Calf','Bull','Goat','Sheep','Other']},{k:'breed',l:'Breed',t:'text'},
+ {k:'status',l:'Status',t:'sel',o:['Milking','Dry','Pregnant','Growing','Sold','Died']},{k:'dob',l:'Birth date',t:'date'},
+ {k:'pdate',l:'Purchase date',t:'date'},{k:'price',l:'Purchase price (Rs)',t:'num'},
+ {k:'sdate',l:'Sale date',t:'date'},{k:'sprice',l:'Sale price (Rs)',t:'num'},
+ {k:'note',l:'Health, vaccination and other notes',t:'area'}]},
+milkday:{name:'Milk record',fields:[
+ {k:'date',l:'Date',t:'date',req:1},{k:'shift',l:'Time',t:'sel',o:['Morning','Evening','Whole day']},
+ {k:'note',l:'Note',t:'text',full:1}]},
+buyers:{name:'Milk buyer',fields:[
+ {k:'name',l:'Name',t:'text',req:1},{k:'phone',l:'Phone',t:'text'},
+ {k:'rate',l:'Usual rate (Rs per kg)',old:'Usual rate (Rs per litre)',t:'num'},{k:'note',l:'Note',t:'text'}]},
+buyerpay:{name:'Buyer payment',fields:[
+ {k:'date',l:'Date received',t:'date',req:1},{k:'buyer',l:'Buyer',t:'ref',ref:'buyers',req:1},
+ {k:'amount',l:'Amount (Rs)',t:'num',req:1},{k:'period',l:'For (week or month)',t:'text'},
+ {k:'note',l:'Note',t:'text',full:1}]},
+feed:{name:'Feed entry',fields:[
+ {k:'date',l:'Date',t:'date',req:1},{k:'item',l:'Feed',t:'sel',o:['Green fodder','Wanda / concentrate','Bhoosa / straw','Silage','Khal / oil cake','Minerals / salt','Other']},
+ {k:'animal',l:'Fed to',t:'ref',ref:'cattle',none:'Whole herd'},{k:'kg',l:'Quantity (kg)',t:'num'},
+ {k:'cost',l:'Cost (Rs)',t:'num'},{k:'note',l:'Note',t:'text'}]},
+cexp:{name:'Cattle expense',fields:[
+ {k:'date',l:'Date',t:'date',req:1},{k:'cat',l:'Category',t:'sel',o:['Vet / medicine','Vaccination','Daily-wage labour','Breeding / AI','Electricity','Water','Shed / repair','Equipment','Transport','Other']},
+ {k:'animal',l:'Animal',t:'ref',ref:'cattle',none:'Whole herd'},{k:'amount',l:'Amount (Rs)',t:'num',req:1},
+ {k:'note',l:'Note',t:'text',full:1}]},
+plots:{name:'Rented plot',fields:[
+ {k:'name',l:'Plot name',t:'text',req:1},{k:'owner',l:'Land owner',t:'text'},
+ {k:'place',l:'Location',t:'text'},{k:'acres',l:'Acres',t:'num'},
+ {k:'rate',l:'Rent per acre per year (Rs)',t:'num'},{k:'from',l:'Rent from',t:'date'},{k:'to',l:'Rent until',t:'date'},
+ {k:'note',l:'Terms and notes',t:'area'}]},
+crops:{name:'Crop',fields:[
+ {k:'crop',l:'Crop',t:'sel',o:['Wheat','Rice','Maize','Cotton','Sugarcane','Berseem (fodder)','Jowar / sorghum (fodder)','Mustard','Potato','Vegetables','Other'],req:1},
+ {k:'plot',l:'Plot',t:'ref',ref:'plots',req:1},{k:'season',l:'Season',t:'sel',o:['Rabi (winter)','Kharif (summer)','Year-round']},
+ {k:'year',l:'Year',t:'num'},{k:'acres',l:'Acres sown',t:'num'},
+ {k:'status',l:'Status',t:'sel',o:['Planned','Sown','Growing','Harvested']},
+ {k:'sow',l:'Sowing date',t:'date'},{k:'harvest',l:'Harvest date',t:'date'},{k:'note',l:'Note',t:'area'}]},
+cropmoney:{name:'Land or crop entry',fields:[
+ {k:'date',l:'Date',t:'date',req:1},{k:'kind',l:'Cost or sale',t:'sel',o:['Cost','Sale']},
+ {k:'crop',l:'Crop',t:'ref',ref:'crops',none:'No crop (plot only)'},{k:'plot',l:'Plot',t:'ref',ref:'plots',none:'From the crop'},
+ {k:'cat',l:'Category',t:'sel',o:['Land rent','Land preparation / ploughing','Tubewell / boring','Boundary / repair','Seed','Fertilizer','Pesticide / spray','Labour','Water / tubewell','Tractor / machinery','Harvesting / threshing','Transport','Crop sale','Other']},
+ {k:'amount',l:'Amount (Rs)',t:'num',req:1},{k:'qty',l:'Quantity (kg)',t:'num'},{k:'party',l:'Paid to / sold to',t:'text'},
+ {k:'note',l:'Note',t:'text',full:1}]},
+workers:{name:'Worker',fields:[
+ {k:'name',l:'Name',t:'text',req:1},{k:'job',l:'Job',t:'text'},
+ {k:'salary',l:'Monthly salary (Rs)',t:'num',req:1},{k:'on',l:'Works on',t:'sel',o:['Cattle','Crops','Both']},
+ {k:'start',l:'Started on',t:'date'},{k:'phone',l:'Phone',t:'text'},
+ {k:'status',l:'Status',t:'sel',o:['Working','Left']},{k:'note',l:'Note',t:'text'}]},
+wages:{name:'Salary payment',fields:[
+ {k:'date',l:'Date paid',t:'date',req:1},{k:'worker',l:'Worker',t:'ref',ref:'workers',req:1},
+ {k:'month',l:'Salary for month',t:'month',req:1},{k:'kind',l:'Type',t:'sel',o:['Salary','Advance','Bonus']},
+ {k:'amount',l:'Amount (Rs)',t:'num',req:1},{k:'note',l:'Note',t:'text'}]},
+projects:{name:'Project',fields:[
+ {k:'name',l:'Project name',t:'text',req:1,full:1},{k:'start',l:'Started on',t:'date'},
+ {k:'budget',l:'Budget (Rs, optional)',t:'num'},{k:'status',l:'Status',t:'sel',o:['Active','Finished']},
+ {k:'end',l:'Finished on',t:'date'},{k:'note',l:'Note',t:'area'}]},
+projexp:{name:'Expense',fields:[
+ {k:'date',l:'Date',t:'date',req:1},{k:'project',l:'Project',t:'ref',ref:'projects',req:1},
+ {k:'item',l:'What (e.g. iron bars, labour)',t:'text',req:1,full:1},
+ {k:'qty',l:'Quantity',t:'num'},{k:'unit',l:'Unit',t:'sel',o:['','kg','ton','bags','pieces','feet','meters','trolley','days','other']},
+ {k:'amount',l:'Amount (Rs)',t:'num',req:1},{k:'paidto',l:'Paid to',t:'text'},
+ {k:'note',l:'Comment',t:'area'}]},
+salin:{name:'Salary received',fields:[
+ {k:'date',l:'Date received',t:'date',req:1},{k:'from',l:'From (company)',t:'text'},
+ {k:'amount',l:'Amount (Rs)',t:'num',req:1},{k:'note',l:'Note',t:'text'}]},
+salout:{name:'Salary spending',fields:[
+ {k:'date',l:'Date',t:'date',req:1},{k:'cat',l:'Spent on',t:'sel',o:['Household / groceries','Farm','Family','Bills (electricity, gas, phone)','Fuel / transport','Children / education','Medical','Rent','Loan payment','Savings','Gifts / charity','Other']},
+ {k:'amount',l:'Amount (Rs)',t:'num',req:1},{k:'note',l:'Where / what for',t:'area'}]},
+ledger:{name:'Cash entry',fields:[
+ {k:'date',l:'Date',t:'date',req:1},{k:'person',l:'Person',t:'text',req:1,list:1},
+ {k:'type',l:'Type',t:'sel',o:LEDGER,full:1},{k:'amount',l:'Amount (Rs)',t:'num',req:1},
+ {k:'due',l:'Due date',t:'date'},{k:'note',l:'What for',t:'text',full:1}]},
+notes:{name:'Reminder',fields:[
+ {k:'title',l:'Title',t:'text',req:1,full:1},{k:'date',l:'Remind on',t:'date'},
+ {k:'cat',l:'Kind',t:'sel',o:['Reminder','Vaccination','Rent due','Harvest','Payment','Note','Other']},
+ {k:'details',l:'Details',t:'area'},{k:'done',l:'Done',t:'chk'}]}
+};
+const KEYS=Object.keys(T);
+const S={};KEYS.forEach(k=>S[k]=[]);
+const byId=(k,id)=>S[k].find(r=>r.id===id);
+const optV=o=>typeof o==='object'?o.v:o, optL=o=>typeof o==='object'?o.l:o;
+const ledgerShort={give:'They owe me',take:'I owe them',recv:'Received',paid:'Paid'};
+const refName=(k,id)=>{const r=byId(k,id);if(!r)return'';
+ if(k==='cattle')return (r.name||'')+(r.tag?' ('+r.tag+')':'');
+ if(k==='plots'||k==='buyers'||k==='workers')return r.name;
+ if(k==='crops')return r.crop+' · '+(refName('plots',r.plot)||'?')+(r.season?' · '+r.season.split(' ')[0]:'')+(r.year?' '+r.year:'');return''};
+const show=(k,f,r)=>{const v=r[f.k];if(f.t==='ref')return v?refName(f.ref,v):(f.none||'');if(f.t==='date')return fd(v);if(f.t==='month')return v?fym(v):'';if(f.t==='chk')return v?'Yes':'No';
+ if(f.t==='sel'&&typeof f.o[0]==='object'){const o=f.o.find(o=>o.v===v);return o?o.l:''}return v??''};
+
+/* ---------- calculations ---------- */
+const inM=(d,ym)=>ym==='all'||(d||'').startsWith(ym);
+const vals=o=>Object.values(o&&typeof o==='object'?o:{});
+const mTotal=r=>vals(r.yields).reduce((a,v)=>a+num(v),0);
+const mSold=r=>vals(r.sales).reduce((a,v)=>a+num(v?.l),0);
+const milkInc=r=>vals(r.sales).reduce((a,v)=>a+num(v?.l)*num(v?.r),0);
+const animalMilk=(id,ym)=>S.milkday.reduce((a,r)=>inM(r.date,ym)?a+num(r.yields?.[id]):a,0);
+const buyerStats=(id,ym)=>{let l=0,v=0,p=0;S.milkday.forEach(r=>{const x=r.sales?.[id];if(x&&inM(r.date,ym)){l+=num(x.l);v+=num(x.l)*num(x.r)}});
+ S.buyerpay.forEach(r=>{if(r.buyer===id&&inM(r.date,ym))p+=num(r.amount)});return{l,v,p,bal:v-p}};
+const buyersOwe=()=>S.buyers.reduce((a,b)=>a+Math.max(0,buyerStats(b.id,'all').bal),0);
+const cropPlot=r=>r.plot||byId('crops',r.crop)?.plot||'';
+const rentYear=p=>num(p.acres)*num(p.rate);
+const rentYears=p=>{if(!p.from||!p.to)return 1;const[a,b]=[p.from,p.to].map(s=>s.split('-').map(Number));const m=(b[0]-a[0])*12+(b[1]-a[1])+(b[2]>=a[2]?1:0);return Math.max(1,m)/12};
+const rentTotal=p=>Math.round(rentYear(p)*rentYears(p));
+const wagePaid=(wid,ym)=>S.wages.reduce((a,r)=>r.worker===wid&&r.month===ym?a+num(r.amount):a,0);
+const activeW=()=>S.workers.filter(w=>w.status!=='Left');
+function monthStats(ym){
+ const s={litres:0,sold:0,milkInc:0,feed:0,other:0,buy:0,sale:0,cCost:0,cSale:0,rent:0,wC:0,wK:0};
+ S.milkday.forEach(r=>{if(inM(r.date,ym)){s.litres+=mTotal(r);s.sold+=mSold(r);s.milkInc+=milkInc(r)}});
+ S.wages.forEach(r=>{if(!inM(r.date,ym))return;const on=byId('workers',r.worker)?.on||'Both',a=num(r.amount);if(on==='Cattle')s.wC+=a;else if(on==='Crops')s.wK+=a;else{s.wC+=a/2;s.wK+=a/2}});
+ S.feed.forEach(r=>{if(inM(r.date,ym))s.feed+=num(r.cost)});
+ S.cexp.forEach(r=>{if(inM(r.date,ym))s.other+=num(r.amount)});
+ S.cattle.forEach(r=>{if(r.pdate&&inM(r.pdate,ym))s.buy+=num(r.price);if(r.sdate&&inM(r.sdate,ym))s.sale+=num(r.sprice)});
+ S.cropmoney.forEach(r=>{if(!inM(r.date,ym))return;if(r.kind==='Sale')s.cSale+=num(r.amount);else{s.cCost+=num(r.amount);if(r.cat==='Land rent')s.rent+=num(r.amount)}});
+ s.cattleNet=s.milkInc+s.sale-s.feed-s.other-s.buy-s.wC;s.cropNet=s.cSale-s.cCost-s.wK;s.net=s.cattleNet+s.cropNet;return s}
+function people(){const P={};
+ S.ledger.forEach(r=>{const n=(r.person||'').trim();if(!n)return;const key=n.toLowerCase();const p=P[key]||(P[key]={name:n,give:0,take:0,recv:0,paid:0,due:''});
+  p[r.type]=(p[r.type]||0)+num(r.amount);if(r.due&&(r.type==='give'||r.type==='take')&&(!p.due||r.due<p.due))p.due=r.due});
+ return Object.values(P).map(p=>({...p,owesMe:p.give-p.recv,iOwe:p.take-p.paid,net:(p.give-p.recv)-(p.take-p.paid)})).sort((a,b)=>Math.abs(b.net)-Math.abs(a.net))}
+const cropTotals=id=>{let c=0,s=0;S.cropmoney.forEach(r=>{if(r.crop===id){if(r.kind==='Sale')s+=num(r.amount);else c+=num(r.amount)}});return{c,s,p:s-c}};
+const plotPaid=id=>S.cropmoney.filter(r=>r.kind!=='Sale'&&r.cat==='Land rent'&&cropPlot(r)===id).reduce((a,r)=>a+num(r.amount),0);
+const plotTotals=id=>{let c=0,s=0;S.cropmoney.forEach(r=>{if(cropPlot(r)===id){if(r.kind==='Sale')s+=num(r.amount);else c+=num(r.amount)}});return{c,s,p:s-c}};
+
+/* ---------- table renderer ---------- */
+const st={page:'dashboard',month:ymNow(),dmonth:ymNow(),proj:''};
+const q=p=>($('q-'+p)?.value||'').trim().toLowerCase();
+function table(k,rows,cols,opt={}){
+ const name=T[k].name;
+ const hd=`<div class="hd"><h3>${esc(opt.title)}</h3><span class="sum">${opt.sum||''}</span>${opt.noAdd?'':`<button class="pri" type="button" data-add="${k}"${opt.pre?` data-pre="${esc(JSON.stringify(opt.pre))}"`:''}>Add ${esc(name.toLowerCase())}</button>`}</div>`;
+ if(!rows.length)return `<div class="blk">${hd}<div class="empty">${esc(opt.empty||'Nothing here yet.')}</div></div>`;
+ return `<div class="blk">${hd}<div class="scroll"><table class="stack"><thead><tr>${cols.map(c=>`<th class="${c[2]||''}">${esc(c[0])}</th>`).join('')}<th><span class="note-sm">Edit</span></th></tr></thead><tbody>${
+ rows.map(r=>`<tr class="${opt.rowCls?opt.rowCls(r):''}">${cols.map(c=>{const v=c[1](r);return `<td class="${c[2]||''}${c[3]?' '+c[3](r):''}">${c[4]?v:esc(v)}</td>`}).join('')}<td class="act">${opt.extra?opt.extra(r):''}<button class="ghost" type="button" data-edit="${k}" data-id="${esc(r.id)}" aria-label="Edit">Edit</button><button class="ghost" type="button" data-del="${k}" data-id="${esc(r.id)}" aria-label="Delete">Delete</button></td></tr>`).join('')
+ }</tbody></table></div></div>`}
+const match=(r,k,s)=>!s||T[k].fields.some(f=>String(show(k,f,r)).toLowerCase().includes(s));
+const byDate=(a,b)=>(b.date||'').localeCompare(a.date||'')||String(b.at||'').localeCompare(String(a.at||''));
+
+const R={};
+R.cattle=()=>{const s=q('cattle');const rows=S.cattle.filter(r=>match(r,'cattle',s)).sort((a,b)=>String(a.name).localeCompare(String(b.name),undefined,{numeric:true}));
+ const act=S.cattle.filter(r=>!['Sold','Died'].includes(r.status));const milking=act.filter(r=>r.status==='Milking').length;
+ const ym=ymNow();
+ return table('cattle',rows,[['Name',r=>r.name],['Tag',r=>r.tag],['Type',r=>r.kind],['Breed',r=>r.breed],['Status',r=>`<span class="tag">${esc(r.status||'')}</span>`,'',null,1],
+  ['Milk this month',r=>animalMilk(r.id,ym)?qty(animalMilk(r.id,ym))+' kg':'','n'],['Bought for',r=>r.price?rs(r.price):'','n'],['Sold for',r=>r.sprice?rs(r.sprice):'','n'],['Notes',r=>r.note,'note']],
+  {title:'Herd',sum:`${act.length} on farm · ${milking} milking`,empty:'Add your first animal: a name, type and status are enough to start.'})};
+R['milk-feed']=()=>{const s=q('milk-feed'),m=st.month;
+ const names=r=>vals(r.yields).length?Object.entries(r.yields).filter(([,v])=>num(v)).map(([id,v])=>(byId('cattle',id)?.name||'?')+' '+qty(v)).join(', '):'';
+ const milk=S.milkday.filter(r=>inM(r.date,m)&&(match(r,'milkday',s)||names(r).toLowerCase().includes(s))).sort(byDate);
+ const feed=S.feed.filter(r=>inM(r.date,m)&&match(r,'feed',s)).sort(byDate);
+ const ex=S.cexp.filter(r=>inM(r.date,m)&&match(r,'cexp',s)).sort(byDate);
+ const L=milk.reduce((a,r)=>a+mTotal(r),0),I=milk.reduce((a,r)=>a+milkInc(r),0),F=feed.reduce((a,r)=>a+num(r.cost),0),K=feed.reduce((a,r)=>a+num(r.kg),0),E=ex.reduce((a,r)=>a+num(r.amount),0);
+ // per animal summary
+ const days=new Set(milk.map(r=>r.date)).size||1;
+ const an=S.cattle.map(c=>({c,l:milk.reduce((a,r)=>a+num(r.yields?.[c.id]),0)})).filter(x=>x.l&&(!s||refName('cattle',x.c.id).toLowerCase().includes(s))).sort((a,b)=>b.l-a.l);
+ const mx=Math.max(1,...an.map(x=>x.l));
+ const per=`<div class="blk"><div class="hd"><h3>Milk per animal</h3><span class="sum">${m==='all'?'All time':fym(m)}</span></div>${an.length?`<div class="chart">${an.map(x=>`<div class="row" style="grid-template-columns:minmax(90px,160px) minmax(0,1fr)"><span>${esc(refName('cattle',x.c.id))}</span><div><div class="tr"><i style="left:0;width:${x.l/mx*100}%;background:var(--green2)"></i></div><div class="lb"><span>${esc(qty(x.l))} kg</span><span>${esc(qty(x.l/days))} kg a day</span></div></div></div>`).join('')}</div>`:'<div class="empty">Milk for each animal shows here once you record milking.</div>'}</div>`;
+ // buyers
+ const bs=S.buyers.filter(b=>!s||b.name.toLowerCase().includes(s)).sort((a,b)=>a.name.localeCompare(b.name));
+ const bm=b=>buyerStats(b.id,m),ba=b=>buyerStats(b.id,'all');
+ const pays=S.buyerpay.filter(r=>inM(r.date,m)&&match(r,'buyerpay',s)).sort(byDate);
+ return table('milkday',milk,[['Date',r=>fd(r.date)],['Time',r=>r.shift],['Milk',r=>qty(mTotal(r))+' kg','n'],['Sold',r=>mSold(r)?qty(mSold(r))+' kg':'','n'],['Income',r=>milkInc(r)?rs(milkInc(r)):'','n'],['Animals',r=>names(r),'note']],
+  {title:'Milk',sum:`${qty(L)} kg · ${rs(I)} sold`,empty:S.cattle.length?'No milk recorded for this period.':'Add your animals on the Cattle page first, then record milk here.'})
+ +per
+ +table('buyers',bs,[['Buyer',r=>r.name],['Phone',r=>r.phone],['Rate',r=>r.rate?rs(r.rate):'','n'],['Milk taken',r=>qty(bm(r).l)+' kg','n'],['Milk value',r=>rs(bm(r).v),'n'],['Paid',r=>rs(bm(r).p),'n'],['Balance due (all time)',r=>ba(r).bal>0?rs(ba(r).bal):ba(r).bal<0?'Advance '+rs(-ba(r).bal):'Settled','n',r=>ba(r).bal>0?'neg':'']],
+  {title:'Milk buyers',sum:`Owe you ${rs(buyersOwe())} in total`,empty:'Add the people or shops you sell milk to.',extra:r=>`<button class="ghost" type="button" data-add="buyerpay" data-pre="${esc(JSON.stringify({buyer:r.id}))}">Payment</button>`})
+ +table('buyerpay',pays,[['Date',r=>fd(r.date)],['Buyer',r=>refName('buyers',r.buyer)],['Amount',r=>rs(r.amount),'n'],['For',r=>r.period],['Note',r=>r.note,'note']],
+  {title:'Payments from buyers',sum:rs(pays.reduce((a,r)=>a+num(r.amount),0)),empty:'No payments received in this period.'})
+ +table('feed',feed,[['Date',r=>fd(r.date)],['Feed',r=>r.item],['Fed to',r=>r.animal?refName('cattle',r.animal):'Whole herd'],['Quantity',r=>r.kg?qty(r.kg)+' kg':'','n'],['Cost',r=>r.cost?rs(r.cost):'','n'],['Note',r=>r.note,'note']],
+  {title:'Feed',sum:`${qty(K)} kg · ${rs(F)}`,empty:'No feed recorded for this period.'})
+ +table('cexp',ex,[['Date',r=>fd(r.date)],['Category',r=>r.cat],['Animal',r=>r.animal?refName('cattle',r.animal):'Whole herd'],['Amount',r=>rs(r.amount),'n'],['Note',r=>r.note,'note']],
+  {title:'Other cattle expenses',sum:rs(E),empty:'No vet, medicine or other costs for this period.'})};
+R['land-crops']=()=>{const s=q('land-crops'),m=st.month;
+ const plots=S.plots.filter(r=>match(r,'plots',s)).sort((a,b)=>String(a.name).localeCompare(b.name));
+ const crops=S.crops.filter(r=>match(r,'crops',s)||String(refName('plots',r.plot)).toLowerCase().includes(s)).sort((a,b)=>(b.sow||'').localeCompare(a.sow||''));
+ const mon=S.cropmoney.filter(r=>inM(r.date,m)&&(match(r,'cropmoney',s))).sort(byDate);
+ const acres=S.plots.reduce((a,r)=>a+num(r.acres),0);
+ const C=mon.filter(r=>r.kind!=='Sale').reduce((a,r)=>a+num(r.amount),0),Sa=mon.filter(r=>r.kind==='Sale').reduce((a,r)=>a+num(r.amount),0);
+ const left=r=>rentTotal(r)-plotPaid(r.id);
+ return table('plots',plots,[['Plot',r=>r.name],['Owner',r=>r.owner],['Acres',r=>qty(r.acres),'n'],['Rent / acre / year',r=>r.rate?rs(r.rate):'','n'],['Rent per year',r=>rs(rentYear(r)),'n'],['Rent for period',r=>rs(rentTotal(r)),'n'],['Rent paid',r=>rs(plotPaid(r.id)),'n'],['Rent left',r=>rs(left(r)),'n',r=>left(r)>0?'neg':''],['Period',r=>[r.from,r.to].filter(Boolean).map(x=>MN[+x.slice(5,7)-1]+' '+x.slice(2,4)).join(' – ')],['Profit so far',r=>rs(plotTotals(r.id).p),'n',r=>sign(plotTotals(r.id).p)]],
+  {title:'Rented land',sum:`${S.plots.length} plot${S.plots.length===1?'':'s'} · ${qty(acres)} acres · rent ${rs(S.plots.reduce((a,p)=>a+rentYear(p),0))} a year`,empty:'Add a plot you rent: name, owner, acres and rent per acre per year.',
+   extra:r=>`<button class="ghost" type="button" data-add="cropmoney" data-pre="${esc(JSON.stringify({plot:r.id,cat:'Land rent',kind:'Cost',party:r.owner||''}))}">Pay rent</button><button class="ghost" type="button" data-add="cropmoney" data-pre="${esc(JSON.stringify({plot:r.id,cat:'Land preparation / ploughing',kind:'Cost'}))}">Add cost</button>`})
+ +table('crops',crops,[['Crop',r=>r.crop],['Plot',r=>refName('plots',r.plot)],['Season',r=>[r.season,r.year].filter(Boolean).join(' ')],['Status',r=>`<span class="tag">${esc(r.status||'')}</span>`,'',null,1],['Sown',r=>fd(r.sow)],['Harvest',r=>fd(r.harvest)],['Costs',r=>rs(cropTotals(r.id).c),'n'],['Sales',r=>rs(cropTotals(r.id).s),'n'],['Profit',r=>rs(cropTotals(r.id).p),'n',r=>sign(cropTotals(r.id).p)]],
+  {title:'Crops',sum:'Costs and sales are all-time totals',empty:S.plots.length?'Add the crop you are growing on a plot.':'Add a plot first, then the crops you grow on it.',
+   extra:r=>`<button class="ghost" type="button" data-add="cropmoney" data-pre="${esc(JSON.stringify({crop:r.id,kind:'Cost',cat:'Seed'}))}">Cost</button><button class="ghost" type="button" data-add="cropmoney" data-pre="${esc(JSON.stringify({crop:r.id,kind:'Sale',cat:'Crop sale'}))}">Sale</button>`})
+ +table('cropmoney',mon,[['Date',r=>fd(r.date)],['Type',r=>`<span class="${r.kind==='Sale'?'pos':'neg'}">${esc(r.kind||'Cost')}</span>`,'',null,1],['Category',r=>r.cat],['Crop',r=>r.crop?refName('crops',r.crop):''],['Plot',r=>refName('plots',cropPlot(r))],['Amount',r=>rs(r.amount),'n'],['Quantity',r=>r.qty?qty(r.qty)+' kg':'','n'],['Paid to / sold to',r=>r.party]],
+  {title:'Land and crop money',sum:`Spent ${rs(C)} · Sales ${rs(Sa)} · <b class="${sign(Sa-C)}">${rs(Sa-C)}</b>`,empty:'No land or crop costs or sales for this period.'})};
+R.workers=()=>{const s=q('workers'),m=st.month,cm=m==='all'?ymNow():m;
+ const ws=S.workers.filter(r=>match(r,'workers',s)).sort((a,b)=>(a.status==='Left')-(b.status==='Left')||a.name.localeCompare(b.name));
+ const pays=S.wages.filter(r=>inM(r.date,m)&&match(r,'wages',s)).sort(byDate);
+ const bill=activeW().reduce((a,w)=>a+num(w.salary),0),paid=activeW().reduce((a,w)=>a+wagePaid(w.id,cm),0);
+ const due=w=>num(w.salary)-wagePaid(w.id,cm);
+ return table('workers',ws,[['Name',r=>r.name],['Job',r=>r.job],['Works on',r=>r.on],['Salary',r=>rs(r.salary),'n'],['Paid for '+MN[+cm.slice(5)-1],r=>rs(wagePaid(r.id,cm)),'n'],['Left to pay',r=>r.status==='Left'?'':due(r)>0?rs(due(r)):due(r)<0?'Extra '+rs(-due(r)):'Paid','n',r=>due(r)>0&&r.status!=='Left'?'neg':''],['Phone',r=>r.phone],['Status',r=>`<span class="tag">${esc(r.status||'Working')}</span>`,'',null,1]],
+  {title:'Workers',sum:`${activeW().length} working · salaries ${rs(bill)} a month · ${fym(cm)}: paid ${rs(paid)}, left ${rs(Math.max(0,bill-paid))}`,empty:'Add your workers with their monthly salary.',
+   extra:r=>`<button class="ghost" type="button" data-add="wages" data-pre="${esc(JSON.stringify({worker:r.id,month:cm,amount:Math.max(0,due(r))||''}))}">Pay</button>`})
+ +table('wages',pays,[['Date',r=>fd(r.date)],['Worker',r=>refName('workers',r.worker)],['For',r=>r.month?fym(r.month):''],['Type',r=>r.kind],['Amount',r=>rs(r.amount),'n'],['Note',r=>r.note,'note']],
+  {title:'Salary payments',sum:rs(pays.reduce((a,r)=>a+num(r.amount),0)),empty:'No salary paid in this period.'})};
+R.projects=()=>{const s=q('projects');
+ const ps=[...S.projects].sort((a,b)=>(a.status==='Finished')-(b.status==='Finished')||String(b.start||'').localeCompare(String(a.start||''))||String(a.name).localeCompare(b.name));
+ if(!ps.length)return `<div class="blk"><div class="empty">Make a project for any job outside the daily farm work, such as Roofing, a new shed or a boundary wall. Then add each expense as you pay it.<br><br><button class="pri" type="button" data-add="projects">New project</button></div></div>`;
+ if(!byId('projects',st.proj))st.proj=ps[0].id;
+ const p=byId('projects',st.proj),spent=id=>S.projexp.reduce((a,r)=>r.project===id?a+num(r.amount):a,0);
+ const tabs=`<div class="ptabs scroll" role="tablist">${ps.map(x=>`<button type="button" role="tab" data-proj="${esc(x.id)}" aria-selected="${x.id===p.id}" class="${x.status==='Finished'?'fin':''}"><b>${esc(x.name)}</b><span>${esc(rs(spent(x.id)))}${x.status==='Finished'?' · finished':''}</span></button>`).join('')}<button type="button" class="new" data-add="projects">+ New project</button></div>`;
+ const rows=S.projexp.filter(r=>r.project===p.id&&match(r,'projexp',s)).sort(byDate);
+ const tot=spent(p.id),bud=num(p.budget);
+ const head=`<div class="phead"><div><h3 style="font-size:32px">${esc(p.name)}</h3><p class="note-sm" style="margin:4px 0 0">${esc([p.status||'Active',p.start?'started '+fd(p.start):'',p.end?'finished '+fd(p.end):''].filter(Boolean).join(' · '))}${p.note?'<br>'+esc(p.note):''}</p></div>
+  <div class="ptot"><span class="note-sm">Total spent</span><div class="big" style="font-size:clamp(36px,6vw,56px)">${esc(rs(tot))}</div>${bud?`<span class="note-sm ${tot>bud?'neg':''}">Budget ${esc(rs(bud))} · ${tot>bud?'over by '+esc(rs(tot-bud)):esc(rs(bud-tot))+' left'}</span>`:''}</div></div>
+  <div class="pbtns"><button type="button" data-edit="projects" data-id="${esc(p.id)}">Edit project</button><button type="button" data-pfin="${esc(p.id)}">${p.status==='Finished'?'Reopen project':'Mark finished'}</button><button type="button" data-del="projects" data-id="${esc(p.id)}">Delete project</button></div>`;
+ return tabs+`<div class="blk">${head}</div>`+table('projexp',rows,[['Date',r=>fd(r.date)],['What',r=>r.item],['Quantity',r=>r.qty!==''&&r.qty!=null?qty(r.qty)+(r.unit?' '+r.unit:''):'','n'],['Amount',r=>rs(r.amount),'n'],['Paid to',r=>r.paidto],['Comment',r=>r.note,'note']],
+  {title:'Expenses',sum:`${rows.length} entr${rows.length===1?'y':'ies'}`,empty:'No expenses yet. Add each thing you buy or pay for, one by one.',pre:{project:p.id}})};
+R.salary=()=>{const s=q('salary'),m=st.month;
+ const inc=S.salin.filter(r=>inM(r.date,m)&&match(r,'salin',s)).sort(byDate);
+ const out=S.salout.filter(r=>inM(r.date,m)&&match(r,'salout',s)).sort(byDate);
+ const I=inc.reduce((a,r)=>a+num(r.amount),0),O=out.reduce((a,r)=>a+num(r.amount),0);
+ const cats={};out.forEach(r=>{const c=r.cat||'Other';cats[c]=(cats[c]||0)+num(r.amount)});
+ const cl=Object.entries(cats).sort((a,b)=>b[1]-a[1]),mx=Math.max(1,...cl.map(c=>c[1]));
+ const top=`<div class="blk"><div class="sal"><div><span class="note-sm">Received ${m==='all'?'all time':'in '+esc(fym(m))}</span><div class="big pos" style="font-size:clamp(34px,6vw,52px)">${esc(rs(I))}</div></div>
+  <div><span class="note-sm">Spent</span><div class="big neg" style="font-size:clamp(34px,6vw,52px)">${esc(rs(O))}</div></div>
+  <div><span class="note-sm">Left</span><div class="big ${sign(I-O)}" style="font-size:clamp(34px,6vw,52px)">${esc(rs(I-O))}</div></div></div>
+  ${cl.length?`<div class="chart" style="margin-top:18px">${cl.map(([c,v])=>`<div class="row" style="grid-template-columns:minmax(90px,170px) minmax(0,1fr)"><span>${esc(c)}</span><div><div class="tr"><i style="left:0;width:${v/mx*100}%;background:var(--wheat)"></i></div><div class="lb"><span>${esc(rs(v))}</span><span>${I?esc(Math.round(v/I*100))+'% of salary':''}</span></div></div></div>`).join('')}</div>`:''}</div>`;
+ return top+table('salout',out,[['Date',r=>fd(r.date)],['Spent on',r=>r.cat],['Amount',r=>rs(r.amount),'n'],['Where / what for',r=>r.note,'note']],
+  {title:'Where it went',sum:rs(O),empty:'Add each thing you spend your salary on.'})
+ +table('salin',inc,[['Date',r=>fd(r.date)],['From',r=>r.from],['Amount',r=>rs(r.amount),'n'],['Note',r=>r.note,'note']],
+  {title:'Salary received',sum:rs(I),empty:'Add your salary when it comes in.'})};
+R['cash-flow']=()=>{const s=q('cash-flow'),m=st.month;const P=people().filter(p=>!s||p.name.toLowerCase().includes(s));
+ const toR=people().reduce((a,p)=>a+Math.max(0,p.net),0),toP=people().reduce((a,p)=>a+Math.max(0,-p.net),0);
+ const rows=S.ledger.filter(r=>inM(r.date,m)&&match(r,'ledger',s)).sort(byDate);
+ const bo=buyersOwe();const ptab=P.length?`<div class="blk"><div class="hd"><h3>People</h3><span class="sum">I will receive <b class="pos">${rs(toR)}</b> · I have to pay <b class="neg">${rs(toP)}</b>${bo?` · Milk buyers owe <b class="pos">${rs(bo)}</b> (see Milk &amp; feed)`:''}</span></div><div class="scroll"><table class="stack"><thead><tr><th>Person</th><th class="n">They owe me</th><th class="n">I owe them</th><th class="n">Balance</th><th>Earliest due</th></tr></thead><tbody>${
+  P.map(p=>`<tr><td>${esc(p.name)}</td><td class="n">${p.owesMe?rs(p.owesMe):''}</td><td class="n">${p.iOwe?rs(p.iOwe):''}</td><td class="n ${sign(p.net)}">${p.net>0?'Receive '+rs(p.net):p.net<0?'Pay '+rs(-p.net):'Settled'}</td><td class="${p.due&&p.due<today()&&p.net?'neg':''}">${p.net?esc(fd(p.due)):''}</td></tr>`).join('')}</tbody></table></div></div>`:'';
+ return `<div class="blk"><p class="note-sm" style="margin:0">Record each time money is lent, borrowed, received or paid back. Balances per person add up automatically.</p></div>`+ptab
+ +table('ledger',rows,[['Date',r=>fd(r.date)],['Person',r=>r.person],['Type',r=>`<span class="${r.type==='give'||r.type==='recv'?'pos':'neg'}">${esc(ledgerShort[r.type]||'')}</span>`,'',null,1],['Amount',r=>rs(r.amount),'n'],['Due',r=>fd(r.due)],['What for',r=>r.note,'note']],
+  {title:'Entries',sum:'',empty:'No cash entries for this period.'})};
+R.reminders=()=>{const s=q('reminders');const rows=S.notes.filter(r=>match(r,'notes',s)).sort((a,b)=>(!!a.done-!!b.done)||(a.date||'9999').localeCompare(b.date||'9999'));
+ const open=S.notes.filter(r=>!r.done).length;
+ return table('notes',rows,[['',r=>`<input type="checkbox" class="tick" data-id="${esc(r.id)}" aria-label="Done" ${r.done?'checked':''} style="width:22px;height:22px;min-height:0">`,'',null,1],['Date',r=>fd(r.date),'',r=>!r.done&&r.date&&r.date<today()?'neg':''],['Title',r=>r.title],['Kind',r=>r.cat],['Details',r=>r.details,'note']],
+  {title:'All reminders',sum:`${open} open`,rowCls:r=>r.done?'done':'',empty:'Add things to remember: vaccination dates, rent due, harvest, payments.'})};
+R.dashboard=()=>{const ym=st.dmonth,s=monthStats(ym);
+ $('dtitle').textContent=ym==='all'?'All time':fym(ym);
+ const P=people(),toR=P.reduce((a,p)=>a+Math.max(0,p.net),0),toP=P.reduce((a,p)=>a+Math.max(0,-p.net),0),bo=buyersOwe(),wl=activeW().reduce((a,w)=>a+Math.max(0,num(w.salary)-wagePaid(w.id,ymNow())),0);
+ const act=S.cattle.filter(r=>!['Sold','Died'].includes(r.status));
+ const dl=(rows,tot)=>`<dl>${rows.map(([a,b,c])=>`<dt>${esc(a)}</dt><dd class="${c||''}">${esc(b)}</dd>`).join('')}${tot?`<dt class="tot">${esc(tot[0])}</dt><dd class="tot ${sign(tot[1])}">${esc(rs(tot[1]))}</dd>`:''}</dl>`;
+ // chart: last 6 months ending at selected (or current)
+ const end=ym==='all'?ymNow():ym;const ms=[5,4,3,2,1,0].map(k=>prevYm(end,k));const data=ms.map(m=>{const x=monthStats(m);return{m,c:x.cattleNet,k:x.cropNet}});
+ const mx=Math.max(1,...data.flatMap(d=>[Math.abs(d.c),Math.abs(d.k)]));const hasNeg=data.some(d=>d.c<0||d.k<0);const o=hasNeg?50:0,sc=hasNeg?50:100;
+ const bar=(v,col)=>{const w=Math.abs(v)/mx*sc;return `<div class="tr">${hasNeg?'<span class="ax" style="left:50%"></span>':''}<i style="left:${v<0?o-w:o}%;width:${Math.max(w,v?0.8:0)}%;background:${v<0?'var(--red)':col}"></i></div>`};
+ const chart=`<div class="chart"><div class="key"><span><b style="background:var(--green2)"></b>Cattle profit</span><span><b style="background:var(--wheat)"></b>Crop profit</span><span><b style="background:var(--red)"></b>Loss</span></div>${data.map(d=>`<div class="row"><span class="m">${MN[+d.m.slice(5)-1]} ${d.m.slice(2,4)}</span><div>${bar(d.c,'var(--green2)')}${bar(d.k,'var(--wheat)')}<div class="lb"><span>${esc(rs(d.c))}</span><span>${esc(rs(d.k))}</span></div></div></div>`).join('')}</div>`;
+ // upcoming
+ const t=today(),lim=addDays(t,14);const up=[];
+ S.notes.forEach(r=>{if(!r.done&&r.date&&r.date<=lim)up.push({d:r.date,txt:r.title+(r.cat&&r.cat!=='Reminder'?' · '+r.cat:'')})});
+ P.forEach(p=>{if(p.net&&p.due&&p.due<=lim)up.push({d:p.due,txt:(p.net>0?'Collect '+rs(p.net)+' from ':'Pay '+rs(-p.net)+' to ')+p.name})});
+ S.plots.forEach(p=>{const left=rentTotal(p)-plotPaid(p.id);if(left>0&&p.to&&p.to<=addDays(t,30))up.push({d:p.to,txt:'Rent period ends for '+p.name+' · '+rs(left)+' rent unpaid'})});
+ activeW().forEach(w=>{const d=num(w.salary)-wagePaid(w.id,ymNow());const end=ymNow()+'-'+pad(new Date(+t.slice(0,4),+t.slice(5,7),0).getDate());if(d>0&&end<=lim)up.push({d:end,txt:'Salary '+rs(d)+' left for '+w.name})});
+ up.sort((a,b)=>a.d.localeCompare(b.d));
+ const upl=up.length?`<ul class="list">${up.slice(0,12).map(u=>`<li><span class="d ${u.d<t?'late':''}">${esc(u.d<t?'Late · '+fd(u.d):u.d===t?'Today':fd(u.d))}</span><span>${esc(u.txt)}</span></li>`).join('')}</ul>`:'<div class="empty">Nothing due in the next two weeks.</div>';
+ const any=KEYS.some(k=>S[k].length);
+ return `${any?'':'<div class="banner">Start by adding your animals on the Cattle page and your rented plots on Land &amp; crops. Totals here fill in as you add records.</div>'}
+ <div class="hero"><div><p style="margin:0;color:var(--mute);font-weight:600">Profit ${ym==='all'?'all time':'this month'}</p><div class="big ${sign(s.net)}">${esc(rs(s.net))}</div>
+ <p style="margin:6px 0 0;color:var(--mute)">Cattle ${esc(rs(s.cattleNet))} · Crops ${esc(rs(s.cropNet))}</p>
+ <div class="cards"><div class="card"><h3>Cattle</h3>${dl([['Milk produced',qty(s.litres)+' kg'],['Milk sold',qty(s.sold)+' kg'],['Milk income',rs(s.milkInc),'pos'],['Animal sales',rs(s.sale),'pos'],['Feed',rs(-s.feed),'neg'],['Other expenses',rs(-s.other),'neg'],['Animals bought',rs(-s.buy),'neg'],['Worker salaries',rs(-s.wC),'neg']],['Cattle profit',s.cattleNet])}</div>
+ <div class="card"><h3>Crops</h3>${dl([['Crop sales',rs(s.cSale),'pos'],['Crop costs',rs(-(s.cCost-s.rent)),'neg'],['Land rent paid',rs(-s.rent),'neg'],['Worker salaries',rs(-s.wK),'neg']],['Crop profit',s.cropNet])}</div>
+ <div class="card"><h3>Money owed</h3>${dl([['People owe me',rs(toR),'pos'],['Milk buyers owe me',rs(bo),'pos'],['I have to pay people',rs(toP),'neg'],['Salaries left this month',rs(-wl),'neg']],['Balance',toR+bo-toP-wl])}</div>
+ <div class="card"><h3>My salary${ym==='all'?'':' this month'}</h3>${(()=>{const I=S.salin.reduce((a,r)=>inM(r.date,ym)?a+num(r.amount):a,0),O=S.salout.reduce((a,r)=>inM(r.date,ym)?a+num(r.amount):a,0),pa=S.projects.filter(p=>p.status!=='Finished');return dl([['Received',rs(I),'pos'],['Spent',rs(-O),'neg'],['Active projects',String(pa.length)],['Spent on them so far',rs(S.projexp.reduce((a,r)=>pa.some(p=>p.id===r.project)?a+num(r.amount):a,0))]],['Salary left',I-O])})()}<p class="note-sm" style="margin:8px 0 0">Kept apart from farm profit.</p></div>
+ <div class="card"><h3>Farm now</h3>${dl([['Animals on farm',String(act.length)],['Milking',String(act.filter(r=>r.status==='Milking').length)],['Dry / pregnant',String(act.filter(r=>r.status==='Dry'||r.status==='Pregnant').length)],['Rented plots',String(S.plots.length)],['Acres rented',qty(S.plots.reduce((a,r)=>a+num(r.acres),0))],['Crops growing',String(S.crops.filter(c=>c.status==='Sown'||c.status==='Growing').length)],['Workers',String(activeW().length)]])}</div></div></div>
+ <div><div class="blk" style="margin-top:0"><div class="hd"><h3>Profit by month</h3></div>${chart}</div>
+ <div class="blk"><div class="hd"><h3>Coming up</h3><button type="button" data-add="notes">Add reminder</button></div>${upl}</div></div></div>`};
+
+/* ---------- render ---------- */
+let rq=0;
+function render(){rq=0;const p=st.page;const o=p==='dashboard'?$('dash'):$('o-'+p);if(o)o.innerHTML=R[p]();if(ro)document.querySelectorAll('.tick').forEach(e=>e.disabled=true)}
+const later=()=>{if(!rq)rq=requestAnimationFrame(render)};
+function fillMonths(){const set=new Set([ymNow()]);for(let i=0;i<24;i++)set.add(prevYm(ymNow(),i));
+ KEYS.forEach(k=>S[k].forEach(r=>{if(r.date)set.add(r.date.slice(0,7))}));
+ const list=[...set].sort().reverse();
+ const html=list.map(m=>`<option value="${m}">${fym(m)}</option>`).join('')+'<option value="all">All time</option>';
+ document.querySelectorAll('.msel').forEach(s=>{if(s.dataset.h!==html){s.innerHTML=html;s.dataset.h=html}s.value=st.month});
+ const d=$('dmonth');if(d.dataset.h!==html){d.innerHTML=html;d.dataset.h=html}d.value=st.dmonth}
+const PAGES=['dashboard','cattle','milk-feed','land-crops','workers','cash-flow','projects','salary','reminders'];
+function route(){const h=location.hash.slice(1);st.page=PAGES.includes(h)?h:'dashboard';
+ PAGES.forEach(p=>$('p-'+p).classList.toggle('on',p===st.page));
+ document.querySelectorAll('#nav a').forEach(a=>a.getAttribute('href')==='#'+st.page?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ fillMonths();render();snap()}
+addEventListener('hashchange',route);
+document.querySelectorAll('.msel').forEach(s=>s.addEventListener('change',()=>{st.month=s.value;fillMonths();render();snap()}));
+$('dmonth').addEventListener('change',e=>{st.dmonth=e.target.value;render();snap()});
+PAGES.forEach(p=>$('q-'+p)?.addEventListener('input',later));
+
+/* ---------- storage: Google Sheet (via Apps Script) ----------
+   Each list is one tab. Column headers are the field labels above,
+   so changing a label later starts a new column. Links to other lists
+   keep a readable name column plus an "... ID" column. */
+let ro=false,busy=0,lastLoad=0;
+const banner=t=>{$('banner').textContent=t||''};
+const roMode=()=>{ro=true;document.body.classList.add('ro');document.querySelectorAll('.tick').forEach(e=>e.disabled=true)};
+const TAB={projects:'Projects',projexp:'Project expenses',salin:'Salary received',salout:'Salary spending',cattle:'Cattle',buyers:'Milk buyers',buyerpay:'Buyer payments',feed:'Feed',cexp:'Cattle expenses',plots:'Rented land',crops:'Crops',cropmoney:'Land and crop money',workers:'Workers',wages:'Salary payments',ledger:'Cash entries',notes:'Reminders'};
+const MILK='Milk',SALES='Milk sales';
+const gs=(fn,...a)=>new Promise((ok,no)=>{const r=window.google?.script?.run;if(!r){no(new Error('offline'));return}r.withSuccessHandler(ok).withFailureHandler(no)[fn](...a)});
+const stamp=()=>{const d=new Date();return today()+' '+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds())};
+function toRow(k,id,o){const row={'ID':id},fmt={};
+ T[k].fields.forEach(f=>{const v=o[f.k];
+  if(f.t==='ref'){row[f.l]=v?refName(f.ref,v):'';row[f.l+' ID']=v||'';fmt[f.l]=fmt[f.l+' ID']='text'}
+  else if(f.t==='sel'&&typeof f.o[0]==='object'){row[f.l]=show(k,f,o);row[f.l+' code']=v||'';fmt[f.l]=fmt[f.l+' code']='text'}
+  else{row[f.l]=v??'';fmt[f.l]=f.t==='num'?'num':f.t==='date'?'date':f.t==='month'?'month':f.t==='chk'?'chk':'text'}});
+ row['Added']=o.at||'';fmt['Added']='text';return{row,fmt}}
+function fromRow(k,r){const o={id:String(r['ID'])};
+ T[k].fields.forEach(f=>{let v=f.old?pick(r,f.l,f.old):r[f.l];
+  if(f.t==='ref')v=String(r[f.l+' ID']??'');
+  else if(f.t==='sel'&&typeof f.o[0]==='object')v=String(r[f.l+' code']??'');
+  else if(f.t==='num')v=v===''||v==null?'':num(v);
+  else if(f.t==='date')v=String(v??'').slice(0,10);
+  else if(f.t==='month')v=String(v??'').slice(0,7);
+  else if(f.t==='chk')v=v===true||String(v).toUpperCase()==='TRUE';
+  else v=String(v??'');o[f.k]=v});
+ o.at=String(r['Added']??'');return o}
+const D=x=>String(x??'').slice(0,10);
+const pick=(r,a,b)=>r[a]!==''&&r[a]!=null?r[a]:r[b];
+function milkRows(id,o){
+ const m=Object.entries(o.yields||{}).map(([a,l],i)=>({'ID':id+'-'+i,'Record':id,'Date':o.date,'Time':o.shift,'Animal':refName('cattle',a),'Animal ID':a,'Milk (kg)':num(l),'Note':i?'':(o.note||''),'Added':o.at||''}));
+ if(!m.length)m.push({'ID':id+'-0','Record':id,'Date':o.date,'Time':o.shift,'Animal':'','Animal ID':'','Milk (kg)':0,'Note':o.note||'','Added':o.at||''});
+ const s=Object.entries(o.sales||{}).map(([b,x],i)=>({'ID':id+'-s'+i,'Record':id,'Date':o.date,'Time':o.shift,'Buyer':refName('buyers',b),'Buyer ID':b,'Milk (kg)':num(x.l),'Rate (Rs per kg)':num(x.r),'Amount (Rs)':num(x.l)*num(x.r),'Added':o.at||''}));
+ const f={'ID':'text','Record':'text','Date':'date','Time':'text','Animal':'text','Animal ID':'text','Buyer':'text','Buyer ID':'text','Note':'text','Added':'text'};
+ return{m,s,f}}
+function milkFrom(mr,sr){const g={};const rec=r=>g[r['Record']]||(g[r['Record']]={id:String(r['Record']),date:D(r['Date']),shift:String(r['Time']||''),note:'',yields:{},sales:{},at:String(r['Added']||'')});
+ mr.forEach(r=>{const o=rec(r);if(r['Animal ID'])o.yields[r['Animal ID']]=num(pick(r,'Milk (kg)','Litres'));if(r['Note'])o.note=String(r['Note'])});
+ sr.forEach(r=>{const o=rec(r);if(r['Buyer ID'])o.sales[r['Buyer ID']]={l:num(pick(r,'Milk (kg)','Litres')),r:num(pick(r,'Rate (Rs per kg)','Rate (Rs per litre)'))}});
+ return Object.values(g)}
+const fail=e=>{const m=String(e?.message||e);if(/permission|access|denied|not have/i.test(m)){roMode();toast('You can view this farm book but not change it.')}else toast('Could not save. Check your connection, then tap Refresh.')};
+async function put(k,id,obj){if(ro){toast('You can view this farm book but not change it.');return}
+ const row={...obj,id};const i=S[k].findIndex(r=>r.id===id);if(i>=0)S[k][i]=row;else S[k].push(row);fillMonths();later();
+ busy++;try{if(k==='milkday'){const{m,s,f}=milkRows(id,obj);await gs('replaceRecord',MILK,id,m,f);await gs('replaceRecord',SALES,id,s,f)}
+  else{const{row:r,fmt}=toRow(k,id,obj);await gs('saveRow',TAB[k],r,fmt)}}catch(e){fail(e)}finally{busy--}}
+async function del(k,id){S[k]=S[k].filter(r=>r.id!==id);later();busy++;
+ try{if(k==='milkday'){await gs('deleteRecord',MILK,id);await gs('deleteRecord',SALES,id)}else await gs('deleteRow',TAB[k],id)}catch(e){fail(e)}finally{busy--}}
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+async function load(quiet){if(busy)return;if(!quiet)banner('Loading your farm book…');
+ try{const res=await gs('getAll',[...Object.values(TAB),MILK,SALES]);if(busy)return;lastLoad=Date.now();
+  Object.entries(TAB).forEach(([k,t])=>{S[k]=(res.data[t]||[]).filter(r=>r['ID']!=='').map(r=>fromRow(k,r))});
+  S.milkday=milkFrom(res.data[MILK]||[],res.data[SALES]||[]);
+  if(res.url){$('sheet').href=res.url;$('sheet').hidden=false}
+  if(res.readOnly){roMode();banner('You can view this farm book. Ask the owner to share the Google Sheet with you as Editor to add records.')}else banner('');
+  fillMonths();later()}
+ catch(e){banner(String(e?.message||e)==='offline'?'This page has to be opened from its Google Apps Script link to load and save records.':'Could not load your records. Check your connection, then tap Refresh.')}}
+$('refresh').addEventListener('click',()=>load());
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-lastLoad>30000&&!$('dlg').open)load(true)});
+
+/* ---------- form dialog ---------- */
+let cur=null;
+function field(f,v){const id='f_'+f.k,cls=(f.full||f.t==='area'||f.t==='chk')?' class="full"':'';
+ if(f.t==='chk')return `<label${cls}><span class="chk"><input type="checkbox" id="${id}" ${v?'checked':''}> ${esc(f.l)}</span></label>`;
+ let inp;
+ if(f.t==='area')inp=`<textarea id="${id}">${esc(v)}</textarea>`;
+ else if(f.t==='sel')inp=`<select id="${id}">${f.o.map(o=>`<option value="${esc(optV(o))}" ${optV(o)===v?'selected':''}>${esc(optL(o))}</option>`).join('')}</select>`;
+ else if(f.t==='ref'){const rows=[...S[f.ref]].sort((a,b)=>refName(f.ref,a.id).localeCompare(refName(f.ref,b.id),undefined,{numeric:true}));
+  inp=`<select id="${id}">${f.req?'<option value="">Choose…</option>':`<option value="">${esc(f.none)}</option>`}${rows.map(r=>`<option value="${esc(r.id)}" ${r.id===v?'selected':''}>${esc(refName(f.ref,r.id))}</option>`).join('')}</select>`}
+ else{const ty=f.t==='num'?'text" inputmode="decimal" autocomplete="off':f.t==='date'?'date':f.t==='month'?'month':'text';
+  const dl=f.list?` list="dl_${f.k}"`:'';inp=`<input id="${id}" type="${ty}" value="${esc(v)}"${dl}${f.req?' required':''}>`+(f.list?`<datalist id="dl_${f.k}">${[...new Set(S.ledger.map(r=>r.person).filter(Boolean))].map(n=>`<option value="${esc(n)}">`).join('')}</datalist>`:'')}
+ return `<label${cls}>${esc(f.l)}${f.req?' *':''}${inp}</label>`}
+function defaults(k){const d={date:today()};
+ if(k==='milkday')d.shift=new Date().getHours()<13?'Morning':'Evening';
+ if(k==='buyers'||k==='workers')delete d.date;
+ if(k==='workers'){d.status='Working';d.on='Cattle'}
+ if(k==='wages'){d.month=ymNow();d.kind='Salary'}
+ if(k==='crops'){d.year=new Date().getFullYear();d.status='Sown';d.season=[10,11,12,1,2,3].includes(new Date().getMonth()+1)?'Rabi (winter)':'Kharif (summer)'}
+ if(k==='cattle'){d.status='Milking';d.kind='Cow';delete d.date}
+ if(k==='plots'||k==='notes')delete d.date;
+ if(k==='notes')d.cat='Reminder';
+ if(k==='projects'){d.start=today();d.status='Active';delete d.date}
+ if(k==='projexp'&&st.proj)d.project=st.proj;
+ if(k==='salin'){const l=[...S.salin].sort(byDate)[0];if(l){d.from=l.from;d.amount=l.amount}}
+ if(k==='salout')d.cat='Household / groceries';
+ if(k==='ledger')d.type='give';
+ if(k==='cropmoney')d.kind='Cost';return d}
+function openForm(k,id,vals){const r=id?byId(k,id):null;const v=vals||(r?{...r}:defaults(k));cur={k,id:id||null};
+ const name=T[k].name;
+ $('frm').innerHTML=`<h3>${id?'Edit':'Add'} ${esc(name.toLowerCase())}</h3>${T[k].fields.map(f=>field(f,v[f.k]??'')).join('')}${k==='milkday'?milkPart(v):''}
+ <p class="full note-sm" id="ferr" role="alert" style="margin:0"></p>
+ <div class="btns"><button type="button" id="fcancel">Cancel</button>${id?'':'<button type="button" id="fmore">Save and add another</button>'}<button type="submit" class="pri">Save</button></div>`;
+ if(!$('dlg').open)$('dlg').showModal();$('frm').querySelector('input,select,textarea')?.focus();snap()}
+function readForm(){const o={};T[cur.k].fields.forEach(f=>{const e=$('f_'+f.k);if(!e)return;o[f.k]=f.t==='chk'?e.checked:f.t==='num'?parseIn(e.value):e.value.trim()});
+ if(cur.k==='milkday'){o.yields={};o.sales={};
+  document.querySelectorAll('#frm [data-y]').forEach(e=>{const v=parseIn(e.value);if(v!=='')o.yields[e.dataset.y]=v});
+  document.querySelectorAll('#frm [data-sl]').forEach(e=>{const id=e.dataset.sl,r=$('sr_'+id),l=parseIn(e.value);if(l!=='')o.sales[id]={l,r:r?(parseIn(r.value)===''?0:parseIn(r.value)):0}})}
+ return o}
+function milkPart(v){const y=v.yields||{},sa=v.sales||{};
+ const an=S.cattle.filter(c=>(c.status==='Milking'&&!['Sold','Died'].includes(c.status))||y[c.id]!=null).sort((a,b)=>String(a.name).localeCompare(b.name,undefined,{numeric:true}));
+ const lastRate=id=>{const r=[...S.milkday].sort(byDate).find(r=>r.sales?.[id]?.r);return r?r.sales[id].r:(byId('buyers',id)?.rate??'')};
+ const bs=[...S.buyers].sort((a,b)=>a.name.localeCompare(b.name));
+ return `<div class="full"><h4 style="margin:6px 0">Milk from each animal (kg)</h4>${an.length?`<div class="grid2">${an.map(c=>`<label>${esc(refName('cattle',c.id))}<input type="text" inputmode="decimal" autocomplete="off" id="y_${esc(c.id)}" data-y="${esc(c.id)}" value="${esc(y[c.id]??'')}"></label>`).join('')}</div><p class="note-sm" style="margin:6px 0 0">Total: <b id="ytot">${esc(qty(vals(y).reduce((a,x)=>a+num(x),0)))}</b> kg. Only animals marked Milking are listed.</p>`:'<p class="note-sm">No animals are marked Milking. Set an animal’s status to Milking on the Cattle page.</p>'}</div>
+ <div class="full"><h4 style="margin:6px 0">Milk sold to buyers</h4>${bs.length?bs.map(b=>`<div class="grid2"><label>${esc(b.name)} (kg)<input type="text" inputmode="decimal" autocomplete="off" id="sl_${esc(b.id)}" data-sl="${esc(b.id)}" value="${esc(sa[b.id]?.l??'')}"></label><label>Rate (Rs per kg)<input type="text" inputmode="decimal" autocomplete="off" id="sr_${esc(b.id)}" value="${esc(sa[b.id]?.r??lastRate(b.id))}"></label></div>`).join(''):'<p class="note-sm">Add milk buyers on this page to record sales here.</p>'}</div>`}
+async function submit(more){const k=cur.k,o=readForm();
+ const miss=T[k].fields.filter(f=>f.req&&(o[f.k]===''||o[f.k]==null)).map(f=>f.l);
+ const bad=T[k].fields.filter(f=>f.t==='num'&&Number.isNaN(o[f.k])).map(f=>f.l);
+ if(k==='milkday'){if([...vals(o.yields),...vals(o.sales).flatMap(x=>[x.l,x.r])].some(Number.isNaN))bad.push('milk amounts')}
+ if(bad.length){$('ferr').textContent='Please type a number (like 4,5 or 4.5) in: '+bad.join(', ');$('ferr').className='full neg';return}
+ if(k==='milkday'&&!vals(o.yields).length&&!vals(o.sales).length)miss.push('milk for at least one animal');
+ if(miss.length){$('ferr').textContent='Please fill in: '+miss.join(', ');$('ferr').className='full neg';return}
+  const old=cur.id?byId(k,cur.id):null;o.at=old?.at||stamp();
+ const id=cur.id||newId();
+ if(k==='projects'&&!cur.id)st.proj=id;
+ if(more){const keep={};['date','shift','item','cat','kind','crop','plot','buyer','person','type','month'].forEach(x=>{if(x in o)keep[x]=o[x]});openForm(k,null,{...defaults(k),...keep});toast('Saved')}
+ else{$('dlg').close();cur=null;snap()}
+ put(k,id,o)}
+$('frm').addEventListener('submit',e=>{e.preventDefault();submit(false)});
+$('frm').addEventListener('click',e=>{if(e.target.id==='fcancel'){$('dlg').close();cur=null;snap()}if(e.target.id==='fmore')submit(true)});
+$('frm').addEventListener('input',e=>{if(e.target.dataset.y!=null&&$('ytot'))$('ytot').textContent=qty([...document.querySelectorAll('#frm [data-y]')].reduce((a,x)=>{const v=parseIn(x.value);return a+(typeof v==='number'&&!Number.isNaN(v)?v:0)},0));snap()});
+$('dlg').addEventListener('close',()=>{cur=null;snap()});
+
+/* ---------- actions ---------- */
+let pend=null,undo=null,tt=0;
+function toast(msg,u){$('toastt').textContent=msg;undo=u||null;$('undo').style.display=u?'':'none';$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),u?7000:3500)}
+$('undo').addEventListener('click',()=>{if(undo){const u=undo;undo=null;u()}$('toast').classList.remove('on')});
+document.addEventListener('click',e=>{const pj=e.target.closest('[data-proj]');if(pj){st.proj=pj.dataset.proj;render();return}
+ const pf=e.target.closest('[data-pfin]');if(pf){const r=byId('projects',pf.dataset.pfin);if(r){const fin=r.status!=='Finished',b={...r,status:fin?'Finished':'Active',end:fin?(r.end||today()):''};delete b.id;put('projects',r.id,b);toast(fin?'Project marked finished':'Project reopened')}return}
+ const b=e.target.closest('[data-add],[data-edit],[data-del]');if(!b)return;
+ if(b.dataset.add){const k=b.dataset.add;if(k==='crops'&&!S.plots.length){toast('Add a rented plot first');return}
+  if(k==='wages'&&!S.workers.length){toast('Add a worker first');return}if(k==='buyerpay'&&!S.buyers.length){toast('Add a milk buyer first');return}
+  let pre=null;try{pre=b.dataset.pre?JSON.parse(b.dataset.pre):null}catch(e){}openForm(k,null,pre?{...defaults(k),...pre}:null)}
+ else if(b.dataset.edit)openForm(b.dataset.edit,b.dataset.id);
+ else{const k=b.dataset.del,r=byId(k,b.dataset.id);if(!r)return;pend={k,r};
+  const n=k==='projects'?S.projexp.filter(x=>x.project===r.id).length:0;
+  $('askt').textContent=T[k].name+': '+T[k].fields.slice(0,3).map(f=>show(k,f,r)).filter(Boolean).join(' · ')+(n?` — this also deletes its ${n} expense entr${n===1?'y':'ies'}.`:'');$('ask').showModal()}});
+$('askno').addEventListener('click',()=>$('ask').close());
+$('askf').addEventListener('submit',e=>{e.preventDefault();$('ask').close();if(!pend)return;const{k,r}=pend;pend=null;
+ const links=k==='plots'&&S.crops.some(c=>c.plot===r.id)?' Its crops stay, without a plot.':'';
+ const kids=k==='projects'?S.projexp.filter(x=>x.project===r.id):[];
+ (async()=>{for(const x of kids)await del('projexp',x.id)})();
+ del(k,r.id);const body={...r};delete body.id;toast('Deleted.'+links,async()=>{await put(k,r.id,body);for(const x of kids){const b={...x};delete b.id;await put('projexp',x.id,b)}})});
+document.addEventListener('change',e=>{if(e.target.classList.contains('tick')){const r=byId('notes',e.target.dataset.id);if(!r)return;const b={...r,done:e.target.checked};delete b.id;put('notes',r.id,b)}});
+
+function snap(){}
+route();load();
+}
+</script>
+</body>
+</html>
