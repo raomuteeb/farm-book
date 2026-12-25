@@ -31,30 +31,34 @@ textarea{width:100%;height:120px;font:13px/1.4 ui-monospace,monospace;border:1px
 <p>About 15 minutes, once. Do steps 1 to 5 on a computer (laptop or desktop). After that the app works on your iPhone and family members' phones.</p></div></header>
 <main class="w">
 <div class="box warn" id="update">
-<h2 style="margin:0 0 6px">Last manual update: automatic updates from GitHub</h2>
-<p style="margin:0 0 8px">After this, new versions reach the app by themselves. This update also brings <b>Projects</b>, <b>My salary</b>, milk in <b>kg</b> and comma decimals (<b>4,5</b>). Do it on a computer, about 10 minutes.</p>
-<h3 style="margin:14px 0 4px;font:600 18px/1.3 inherit">A. Make a read-only GitHub key</h3>
-<ol style="margin:0">
-<li>Open <a href="https://github.com/settings/personal-access-tokens/new">github.com/settings/personal-access-tokens/new</a>, signed in as <b>raomuteeb</b>.</li>
-<li><b>Token name:</b> Farm book app. <b>Expiration:</b> pick the longest option offered (for example 1 year, or No expiration).</li>
-<li><b>Repository access:</b> <b class="ui">Only select repositories</b> → choose <b>farm-book</b>.</li>
-<li><b>Permissions</b> → <b>Repository permissions</b> → <b>Contents</b>: <b class="ui">Read-only</b>. Leave everything else as it is.</li>
-<li>Click <b class="ui">Generate token</b> and copy the key (it starts with <code>github_pat_</code>). GitHub shows it only once.</li>
-</ol>
-<h3 style="margin:14px 0 4px;font:600 18px/1.3 inherit">B. Put the key and the new files in Apps Script</h3>
+<h2 style="margin:0 0 6px">Install Farm book as a real app</h2>
+<p style="margin:0 0 8px">The app now installs from <a href="https://raomuteeb.github.io/farm-book/">raomuteeb.github.io/farm-book</a> and opens full screen on iPhone and Android, even without internet. Your records stay in your Google Sheet. The owner does part A once, on a computer, in about 10 minutes.</p>
+<h3 style="margin:14px 0 4px;font:600 18px/1.3 inherit">A. Owner, once: make the private connection</h3>
 <ol style="margin:0">
 <li>Open your <b>Farm book</b> Google Sheet → <b class="ui">Extensions</b> → <b class="ui">Apps Script</b>.</li>
-<li>Click the gear icon <b class="ui">Project Settings</b> on the left. At the bottom, under <b>Script Properties</b>, click <b class="ui">Add script property</b>. Property: <b>GITHUB_TOKEN</b>, Value: paste the key. Click <b class="ui">Save script properties</b>.</li>
-<li>Click the <b class="ui">&lt; &gt;</b> Editor icon on the left. Click <b class="ui">Code.gs</b>, select all (Ctrl+A or Cmd+A), delete, and paste the new one.
+<li>Click <b class="ui">Code.gs</b>, select all (Ctrl+A or Cmd+A), delete, paste the new one, and click <b class="ui">Save</b>.
 <div class="file"><button type="button" data-copy="code">Copy Code.gs</button><span class="ok" role="status"></span></div></li>
-<li>Click <b class="ui">Index.html</b>, select all, delete, and paste the new one. It stays as a backup in case GitHub can't be reached.
-<div class="file"><button type="button" data-copy="index">Copy Index.html</button><span class="ok" role="status"></span></div></li>
-<li>Click <b class="ui">Save</b>.</li>
-<li>At the top, in the box next to <b class="ui">Debug</b>, choose <b>testGitHub</b> and click <b class="ui">Run</b>. Google asks for one new permission, to connect to an external service: click <b class="ui">Review permissions</b> → your account → <b class="ui">Advanced</b> → <b class="ui">Go to Farm book</b> → <b class="ui">Allow</b>. The log should say <i>"GitHub works"</i>. If it shows a number like 401 or 404, check the key and the repository choice in part A.</li>
-<li><b class="ui">Deploy</b> → <b class="ui">Manage deployments</b> → pencil icon → <b>Version</b>: <b class="ui">New version</b> → <b class="ui">Deploy</b>.</li>
-<li>Open the app. At the bottom it should say <b>version 2026-12-25</b>. Your brothers will be asked once to allow the new permission, the same way.</li>
+<li>In the box next to <b class="ui">Debug</b>, choose <b>makeKeys</b> and click <b class="ui">Run</b>. Allow access if asked (<b class="ui">Advanced</b> → <b class="ui">Go to Farm book</b> → <b class="ui">Allow</b>). The log shows your <b>edit key</b> (it starts with <code>E-</code>). Keep this tab open; you'll copy the key in part B.</li>
+<li><b class="ui">Deploy</b> → <b class="ui">New deployment</b> → gear icon → <b class="ui">Web app</b>. Set:
+ <ul><li>Description: <b>Farm book app connection</b></li>
+ <li>Execute as: <b>Me</b></li>
+ <li>Who has access: <b>Anyone</b></li></ul>
+ Click <b class="ui">Deploy</b>, allow access if asked, and copy the <b>Web app URL</b> (it ends with <code>/exec</code>).</li>
 </ol>
-<p style="margin:10px 0 0"><b>From now on:</b> tell Claude what to change. Claude saves it to GitHub, and the app shows it within about 5 minutes (add <code>?fresh=1</code> to the end of the app's link to see it at once). You don't paste anything unless Claude says the Code.gs file changed, which is rare. If the key expires, the app keeps working on the backup copy; make a new key (part A) and replace the script property.</p>
+<p class="note-sm" style="margin:8px 0 0">"Anyone" is safe here: without the key, the link gives nothing back. Your old Google-login link keeps working as before.</p>
+<h3 style="margin:14px 0 4px;font:600 18px/1.3 inherit">B. Each phone: install and connect</h3>
+<ol style="margin:0">
+<li><b>iPhone:</b> open <b>raomuteeb.github.io/farm-book</b> in <b>Safari</b> → <b class="ui">Share</b> → <b class="ui">Add to Home Screen</b> → <b class="ui">Add</b>. <b>Android:</b> open it in <b>Chrome</b> → <b class="ui">⋮</b> → <b class="ui">Install app</b> (or <b class="ui">Add to Home screen</b>).</li>
+<li>Open Farm book <b>from the new Home Screen icon</b>, not the browser. On iPhone the installed app keeps its own settings, separate from Safari.</li>
+<li><b>Owner:</b> tap <b class="ui">I’m the owner, setting up for the first time</b>, paste the Web app URL and the edit key from part A, and tap <b class="ui">Connect</b>.<br><b>Brothers:</b> paste the invite code you sent them (see C) and tap <b class="ui">Connect</b>.</li>
+</ol>
+<h3 style="margin:14px 0 4px;font:600 18px/1.3 inherit">C. Invite your brothers</h3>
+<ol style="margin:0">
+<li>In your app, tap <b class="ui">Settings</b>. Copy the <b>edit code</b> (they can add, edit and delete) or the <b>view-only code</b>, and send it to each brother, for example on WhatsApp.</li>
+<li>They install the app (part B) and paste the code. That's all: no Google login needed.</li>
+<li>To lock everyone out, for example after losing a phone, run <b>makeKeys</b> again. All old codes stop working. Connect again with the new key, then send new codes.</li>
+</ol>
+<p style="margin:10px 0 0"><b>Updates are automatic:</b> Claude saves changes to GitHub and the installed app picks them up the next time it opens with internet. The version shows at the bottom of the app. You don't need the GitHub key from the previous step any more. If you made one, you can delete it on GitHub and remove the GITHUB_TOKEN script property; nothing breaks either way.</p>
 </div>
 
 
@@ -134,6 +138,7 @@ textarea{width:100%;height:120px;font:13px/1.4 ui-monospace,monospace;border:1px
 // If GitHub can&#x27;t be reached, the Index.html saved in this project is used instead.
 var REPO_ = &#x27;raomuteeb/farm-book&#x27;;
 var BRANCH_ = &#x27;main&#x27;;
+var PAGE_FILE_ = &#x27;docs/index.html&#x27;;
 
 function page_(fresh) {
   var cache = CacheService.getScriptCache();
@@ -143,10 +148,10 @@ function page_(fresh) {
   }
   try {
     var token = PropertiesService.getScriptProperties().getProperty(&#x27;GITHUB_TOKEN&#x27;);
-    var headers = { Accept: &#x27;application/vnd.github.raw&#x27; };
-    if (token) headers.Authorization = &#x27;Bearer &#x27; + token.trim();
-    var res = UrlFetchApp.fetch(&#x27;https://api.github.com/repos/&#x27; + REPO_ + &#x27;/contents/Index.html?ref=&#x27; + BRANCH_,
-      { headers: headers, muteHttpExceptions: true });
+    var res = token
+      ? UrlFetchApp.fetch(&#x27;https://api.github.com/repos/&#x27; + REPO_ + &#x27;/contents/&#x27; + PAGE_FILE_ + &#x27;?ref=&#x27; + BRANCH_,
+          { headers: { Accept: &#x27;application/vnd.github.raw&#x27;, Authorization: &#x27;Bearer &#x27; + token.trim() }, muteHttpExceptions: true })
+      : UrlFetchApp.fetch(&#x27;https://raw.githubusercontent.com/&#x27; + REPO_ + &#x27;/&#x27; + BRANCH_ + &#x27;/&#x27; + PAGE_FILE_, { muteHttpExceptions: true });
     if (res.getResponseCode() === 200) {
       var html = res.getContentText();
       if (html.indexOf(&#x27;&lt;html&#x27;) &gt;= 0) {
@@ -167,11 +172,57 @@ function doGet(e) {
 
 /** Run from the editor to check that GitHub can be reached. */
 function testGitHub() {
-  var token = PropertiesService.getScriptProperties().getProperty(&#x27;GITHUB_TOKEN&#x27;);
-  var res = UrlFetchApp.fetch(&#x27;https://api.github.com/repos/&#x27; + REPO_ + &#x27;/contents/Index.html?ref=&#x27; + BRANCH_,
-    { headers: { Accept: &#x27;application/vnd.github.raw&#x27;, Authorization: &#x27;Bearer &#x27; + (token || &#x27;&#x27;).trim() }, muteHttpExceptions: true });
+  var res = UrlFetchApp.fetch(&#x27;https://raw.githubusercontent.com/&#x27; + REPO_ + &#x27;/&#x27; + BRANCH_ + &#x27;/&#x27; + PAGE_FILE_, { muteHttpExceptions: true });
   Logger.log(res.getResponseCode() === 200 ? &#x27;GitHub works: the app will load its latest version.&#x27; :
-    &#x27;GitHub answered &#x27; + res.getResponseCode() + &#x27;. Check the GITHUB_TOKEN script property.&#x27;);
+    &#x27;GitHub answered &#x27; + res.getResponseCode() + &#x27;. Is the farm-book repository public?&#x27;);
+}
+
+/* ---------- private connection for the installed app ----------
+   The installed app (raomuteeb.github.io/farm-book) sends its requests here with a key.
+   Run makeKeys() once from the editor. EDIT_KEY can add, change and delete; VIEW_KEY can only read. */
+
+function makeKeys() {
+  var p = PropertiesService.getScriptProperties();
+  var k = function (t) { return t + &#x27;-&#x27; + Utilities.getUuid().replace(/-/g, &#x27;&#x27;) + Utilities.getUuid().replace(/-/g, &#x27;&#x27;).slice(0, 12); };
+  p.setProperty(&#x27;EDIT_KEY&#x27;, k(&#x27;E&#x27;));
+  p.setProperty(&#x27;VIEW_KEY&#x27;, k(&#x27;V&#x27;));
+  Logger.log(&#x27;New keys made. Your edit key (copy it into the app):\n&#x27; + p.getProperty(&#x27;EDIT_KEY&#x27;) +
+    &#x27;\nOld keys no longer work. Everyone has to connect again with a new invite code.&#x27;);
+}
+
+function json_(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  try {
+    var req = JSON.parse(e.postData.contents);
+    var p = PropertiesService.getScriptProperties();
+    var edit = p.getProperty(&#x27;EDIT_KEY&#x27;), view = p.getProperty(&#x27;VIEW_KEY&#x27;);
+    var key = String(req.key || &#x27;&#x27;);
+    var canWrite = !!edit &amp;&amp; key === edit, canRead = canWrite || (!!view &amp;&amp; key === view);
+    if (!canRead) return json_({ ok: false, error: &#x27;bad_key&#x27; });
+    var a = req.args || [];
+    switch (req.fn) {
+      case &#x27;getAll&#x27;: return json_({ ok: true, result: getAll_(a[0], !canWrite) });
+      case &#x27;getKeys&#x27;: return canWrite ? json_({ ok: true, result: { edit: edit, view: view } }) : json_({ ok: false, error: &#x27;read_only&#x27; });
+    }
+    if (!canWrite) return json_({ ok: false, error: &#x27;read_only&#x27; });
+    switch (req.fn) {
+      case &#x27;saveRow&#x27;: return json_({ ok: true, result: saveRow_(a[0], a[1], a[2]) });
+      case &#x27;deleteRow&#x27;: return json_({ ok: true, result: deleteRow_(a[0], a[1]) });
+      case &#x27;replaceRecord&#x27;: return json_({ ok: true, result: replaceRecord_(a[0], a[1], a[2], a[3]) });
+      case &#x27;deleteRecord&#x27;: return json_({ ok: true, result: deleteRecord_(a[0], a[1]) });
+    }
+    return json_({ ok: false, error: &#x27;unknown&#x27; });
+  } catch (err) {
+    return json_({ ok: false, error: String(err &amp;&amp; err.message || err) });
+  }
+}
+
+// Calls from the Google-login page (google.script.run) must come from a signed-in person.
+function requireUser_() {
+  if (!Session.getActiveUser().getEmail()) throw new Error(&#x27;Please sign in to Google to use Farm book.&#x27;);
 }
 
 function book_() {
@@ -268,6 +319,11 @@ function renameColumns_(ss) {
 
 /** Read every tab the page asks for. */
 function getAll(tabs) {
+  requireUser_();
+  return getAll_(tabs, !canEdit_());
+}
+
+function getAll_(tabs, readOnly) {
   var ss = book_();
   try { withLock_(function () { renameColumns_(ss); }); } catch (e) { /* view-only people can&#x27;t rename; the page reads old names too */ }
   var tz = ss.getSpreadsheetTimeZone();
@@ -287,7 +343,7 @@ function getAll(tabs) {
       return o;
     });
   });
-  return { data: out, url: ss.getUrl(), readOnly: !canEdit_() };
+  return { data: out, url: ss.getUrl(), readOnly: !!readOnly };
 }
 
 function findRow_(sh, col, value) {
@@ -307,6 +363,11 @@ function withLock_(fn) {
 
 /** Add or update one row, matched by its ID. */
 function saveRow(tab, row, fmt) {
+  requireUser_();
+  return saveRow_(tab, row, fmt);
+}
+
+function saveRow_(tab, row, fmt) {
   return withLock_(function () {
     var sh = sheet_(tab, true);
     var h = ensureCols_(sh, Object.keys(row));
@@ -321,6 +382,11 @@ function saveRow(tab, row, fmt) {
 }
 
 function deleteRow(tab, id) {
+  requireUser_();
+  return deleteRow_(tab, id);
+}
+
+function deleteRow_(tab, id) {
   return withLock_(function () {
     var sh = sheet_(tab, false);
     if (!sh) return true;
@@ -331,6 +397,11 @@ function deleteRow(tab, id) {
 
 /** Replace all rows that belong to one record (used for milk). */
 function replaceRecord(tab, rec, rows, fmt) {
+  requireUser_();
+  return replaceRecord_(tab, rec, rows, fmt);
+}
+
+function replaceRecord_(tab, rec, rows, fmt) {
   return withLock_(function () {
     var sh = sheet_(tab, true);
     var keys = [&#x27;ID&#x27;, &#x27;Record&#x27;];
@@ -349,6 +420,11 @@ function replaceRecord(tab, rec, rows, fmt) {
 }
 
 function deleteRecord(tab, rec) {
+  requireUser_();
+  return deleteRecord_(tab, rec);
+}
+
+function deleteRecord_(tab, rec) {
   return withLock_(function () {
     var sh = sheet_(tab, false);
     if (!sh) return true;
@@ -362,8 +438,16 @@ function deleteRecord(tab, rec) {
 &lt;html lang=&quot;en&quot;&gt;
 &lt;head&gt;
 &lt;meta charset=&quot;utf-8&quot;&gt;
-&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1, viewport-fit=cover&quot;&gt;
 &lt;title&gt;Farm book&lt;/title&gt;
+&lt;link rel=&quot;manifest&quot; href=&quot;manifest.webmanifest&quot;&gt;
+&lt;meta name=&quot;theme-color&quot; content=&quot;#1d4a2c&quot;&gt;
+&lt;meta name=&quot;apple-mobile-web-app-capable&quot; content=&quot;yes&quot;&gt;
+&lt;meta name=&quot;mobile-web-app-capable&quot; content=&quot;yes&quot;&gt;
+&lt;meta name=&quot;apple-mobile-web-app-title&quot; content=&quot;Farm book&quot;&gt;
+&lt;meta name=&quot;apple-mobile-web-app-status-bar-style&quot; content=&quot;black-translucent&quot;&gt;
+&lt;link rel=&quot;apple-touch-icon&quot; href=&quot;icons/apple-touch-icon.png&quot;&gt;
+&lt;link rel=&quot;icon&quot; href=&quot;icons/icon-192.png&quot;&gt;
 &lt;link rel=&quot;preconnect&quot; href=&quot;https://fonts.googleapis.com&quot;&gt;
 &lt;link href=&quot;https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Sofia+Sans+Condensed:wght@700;800&amp;display=swap&quot; rel=&quot;stylesheet&quot;&gt;
 &lt;style&gt;
@@ -376,12 +460,14 @@ function deleteRecord(tab, rec) {
 html{scroll-padding-top:72px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 &quot;Instrument Sans&quot;,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:&quot;Sofia Sans Condensed&quot;,&quot;Arial Narrow&quot;,sans-serif;font-weight:800;line-height:1.05;margin:0}
-.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,4vw)}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,4vw,env(safe-area-inset-left,0px));padding-right:max(16px,4vw,env(safe-area-inset-right,0px))}
 header.top{background:var(--green);color:#fff}
+header.top{padding-top:env(safe-area-inset-top,0px)}
+body::before{content:&quot;&quot;;position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--green);z-index:6}
 header.top .wrap{display:flex;align-items:center;gap:16px;padding-block:18px 10px;flex-wrap:wrap}
 header.top h1{font-size:clamp(32px,5vw,46px);flex:1}
 header.top svg{width:150px;height:56px;flex:none}
-nav{background:var(--green);position:sticky;top:0;z-index:5;border-bottom:3px solid var(--wheat)}
+nav{background:var(--green);position:sticky;top:env(safe-area-inset-top,0px);z-index:5;border-bottom:3px solid var(--wheat)}
 nav .wrap{display:flex;gap:4px;overflow-x:auto;padding-block:6px}
 nav a{flex:none;color:#dfe9e1;text-decoration:none;padding:10px 14px;border-radius:8px;font-weight:600;min-height:44px;display:flex;align-items:center}
 nav a[aria-current]{background:var(--wheat);color:#1b1b12}
@@ -488,7 +574,7 @@ body.ro [data-add],body.ro [data-edit],body.ro [data-del]{display:none}
 &lt;g fill=&quot;#141a15&quot;&gt;&lt;path d=&quot;M32 20 q8 -2 10 6 q-2 6 -10 4z&quot;/&gt;&lt;path d=&quot;M50 26 q6 -3 8 4 q-4 5 -8 2z&quot;/&gt;&lt;circle cx=&quot;78&quot; cy=&quot;22&quot; r=&quot;1.4&quot;/&gt;&lt;/g&gt;
 &lt;path d=&quot;M75 15 l-2 -5 M80 16 l3 -4&quot; stroke=&quot;#fff&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot;/&gt;
 &lt;/svg&gt;
-&lt;button id=&quot;refresh&quot; type=&quot;button&quot; class=&quot;dl2&quot;&gt;Refresh&lt;/button&gt;&lt;a class=&quot;btn dl&quot; id=&quot;sheet&quot; href=&quot;#&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot; hidden&gt;Open Google Sheet&lt;/a&gt;
+&lt;button id=&quot;refresh&quot; type=&quot;button&quot; class=&quot;dl2&quot;&gt;Refresh&lt;/button&gt;&lt;button id=&quot;setb&quot; type=&quot;button&quot; class=&quot;dl2&quot; hidden&gt;Settings&lt;/button&gt;&lt;a class=&quot;btn dl&quot; id=&quot;sheet&quot; href=&quot;#&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot; hidden&gt;Sheet&lt;/a&gt;
 &lt;/div&gt;&lt;/header&gt;
 &lt;nav aria-label=&quot;Pages&quot;&gt;&lt;div class=&quot;wrap&quot; id=&quot;nav&quot;&gt;
 &lt;a href=&quot;#dashboard&quot;&gt;Dashboard&lt;/a&gt;&lt;a href=&quot;#cattle&quot;&gt;Cattle&lt;/a&gt;&lt;a href=&quot;#milk-feed&quot;&gt;Milk &amp;amp; feed&lt;/a&gt;&lt;a href=&quot;#land-crops&quot;&gt;Land &amp;amp; crops&lt;/a&gt;&lt;a href=&quot;#workers&quot;&gt;Workers&lt;/a&gt;&lt;a href=&quot;#cash-flow&quot;&gt;Cash flow&lt;/a&gt;&lt;a href=&quot;#projects&quot;&gt;Projects&lt;/a&gt;&lt;a href=&quot;#salary&quot;&gt;My salary&lt;/a&gt;&lt;a href=&quot;#reminders&quot;&gt;Reminders&lt;/a&gt;
@@ -543,9 +629,25 @@ body.ro [data-add],body.ro [data-edit],body.ro [data-del]{display:none}
 &lt;/section&gt;
 &lt;/main&gt;
 
-&lt;footer class=&quot;wrap note-sm&quot; style=&quot;padding-block:0 28px&quot;&gt;Farm book · version &lt;span id=&quot;ver&quot;&gt;2026-12-25&lt;/span&gt;&lt;/footer&gt;
+&lt;footer class=&quot;wrap note-sm&quot; style=&quot;padding-block:0 28px&quot;&gt;Farm book · version &lt;span id=&quot;ver&quot;&gt;2026-12-26&lt;/span&gt;&lt;/footer&gt;
 
 &lt;dialog id=&quot;dlg&quot;&gt;&lt;form id=&quot;frm&quot; novalidate&gt;&lt;/form&gt;&lt;/dialog&gt;
+&lt;dialog id=&quot;conn&quot;&gt;&lt;form id=&quot;connf&quot;&gt;&lt;h3&gt;Connect to your farm book&lt;/h3&gt;
+&lt;p class=&quot;full&quot; style=&quot;margin:0&quot;&gt;Paste the invite code you were given. It starts with &lt;b&gt;FB1.&lt;/b&gt; You only do this once on each phone.&lt;/p&gt;
+&lt;label class=&quot;full&quot;&gt;Invite code&lt;textarea id=&quot;ccode&quot; autocomplete=&quot;off&quot; autocapitalize=&quot;off&quot; spellcheck=&quot;false&quot; style=&quot;min-height:96px&quot;&gt;&lt;/textarea&gt;&lt;/label&gt;
+&lt;details class=&quot;full&quot; id=&quot;cown&quot;&gt;&lt;summary style=&quot;cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center&quot;&gt;I’m the owner, setting up for the first time&lt;/summary&gt;
+&lt;label style=&quot;margin-top:8px&quot;&gt;Web app link from Apps Script&lt;input id=&quot;curl&quot; type=&quot;url&quot; autocomplete=&quot;off&quot; autocapitalize=&quot;off&quot; spellcheck=&quot;false&quot; placeholder=&quot;https://script.google.com/macros/s/…/exec&quot;&gt;&lt;/label&gt;
+&lt;label style=&quot;margin-top:10px&quot;&gt;Edit key from makeKeys&lt;input id=&quot;ckey&quot; type=&quot;text&quot; autocomplete=&quot;off&quot; autocapitalize=&quot;off&quot; spellcheck=&quot;false&quot; placeholder=&quot;E-…&quot;&gt;&lt;/label&gt;&lt;/details&gt;
+&lt;p class=&quot;full note-sm&quot; id=&quot;cmsg&quot; role=&quot;alert&quot; style=&quot;margin:0&quot;&gt;&lt;/p&gt;
+&lt;div class=&quot;btns&quot;&gt;&lt;button type=&quot;submit&quot; class=&quot;pri&quot; id=&quot;cgo&quot;&gt;Connect&lt;/button&gt;&lt;/div&gt;&lt;/form&gt;&lt;/dialog&gt;
+&lt;dialog id=&quot;set&quot;&gt;&lt;form id=&quot;setf&quot; onsubmit=&quot;return false&quot;&gt;&lt;h3&gt;Settings&lt;/h3&gt;
+&lt;p class=&quot;full&quot; id=&quot;sinfo&quot; style=&quot;margin:0&quot;&gt;&lt;/p&gt;
+&lt;div class=&quot;full&quot; id=&quot;invs&quot; hidden&gt;&lt;p style=&quot;margin:6px 0&quot;&gt;Invite someone: copy a code and send it to them. They paste it once in the app.&lt;/p&gt;
+&lt;label&gt;Can add, edit and delete&lt;textarea id=&quot;iedit&quot; readonly style=&quot;min-height:70px&quot;&gt;&lt;/textarea&gt;&lt;/label&gt;&lt;button type=&quot;button&quot; data-cp=&quot;iedit&quot; style=&quot;margin:6px 0 12px&quot;&gt;Copy edit code&lt;/button&gt;
+&lt;label&gt;View only&lt;textarea id=&quot;iview&quot; readonly style=&quot;min-height:70px&quot;&gt;&lt;/textarea&gt;&lt;/label&gt;&lt;button type=&quot;button&quot; data-cp=&quot;iview&quot; style=&quot;margin-top:6px&quot;&gt;Copy view-only code&lt;/button&gt;
+&lt;p class=&quot;note-sm&quot;&gt;To lock everyone out, run &lt;b&gt;makeKeys&lt;/b&gt; again in Apps Script. Then connect again with the new key and send new codes.&lt;/p&gt;&lt;/div&gt;
+&lt;p class=&quot;full note-sm&quot; id=&quot;smsg&quot; role=&quot;status&quot; style=&quot;margin:0&quot;&gt;&lt;/p&gt;
+&lt;div class=&quot;btns&quot;&gt;&lt;button type=&quot;button&quot; id=&quot;sout&quot;&gt;Disconnect this phone&lt;/button&gt;&lt;button type=&quot;button&quot; class=&quot;pri&quot; id=&quot;sclose&quot;&gt;Close&lt;/button&gt;&lt;/div&gt;&lt;/form&gt;&lt;/dialog&gt;
 &lt;dialog id=&quot;ask&quot;&gt;&lt;form id=&quot;askf&quot;&gt;&lt;h3&gt;Delete this entry?&lt;/h3&gt;&lt;p class=&quot;full&quot; id=&quot;askt&quot;&gt;&lt;/p&gt;&lt;div class=&quot;btns&quot;&gt;&lt;button type=&quot;button&quot; id=&quot;askno&quot;&gt;Keep&lt;/button&gt;&lt;button type=&quot;submit&quot; class=&quot;pri&quot; id=&quot;askyes&quot;&gt;Delete&lt;/button&gt;&lt;/div&gt;&lt;/form&gt;&lt;/dialog&gt;
 &lt;div id=&quot;toast&quot; role=&quot;status&quot;&gt;&lt;span id=&quot;toastt&quot;&gt;&lt;/span&gt;&lt;button type=&quot;button&quot; id=&quot;undo&quot;&gt;Undo&lt;/button&gt;&lt;/div&gt;
 
@@ -866,7 +968,20 @@ const banner=t=&gt;{$(&#x27;banner&#x27;).textContent=t||&#x27;&#x27;};
 const roMode=()=&gt;{ro=true;document.body.classList.add(&#x27;ro&#x27;);document.querySelectorAll(&#x27;.tick&#x27;).forEach(e=&gt;e.disabled=true)};
 const TAB={projects:&#x27;Projects&#x27;,projexp:&#x27;Project expenses&#x27;,salin:&#x27;Salary received&#x27;,salout:&#x27;Salary spending&#x27;,cattle:&#x27;Cattle&#x27;,buyers:&#x27;Milk buyers&#x27;,buyerpay:&#x27;Buyer payments&#x27;,feed:&#x27;Feed&#x27;,cexp:&#x27;Cattle expenses&#x27;,plots:&#x27;Rented land&#x27;,crops:&#x27;Crops&#x27;,cropmoney:&#x27;Land and crop money&#x27;,workers:&#x27;Workers&#x27;,wages:&#x27;Salary payments&#x27;,ledger:&#x27;Cash entries&#x27;,notes:&#x27;Reminders&#x27;};
 const MILK=&#x27;Milk&#x27;,SALES=&#x27;Milk sales&#x27;;
-const gs=(fn,...a)=&gt;new Promise((ok,no)=&gt;{const r=window.google?.script?.run;if(!r){no(new Error(&#x27;offline&#x27;));return}r.withSuccessHandler(ok).withFailureHandler(no)[fn](...a)});
+/* ---------- connection: Google-login page or installed app ----------
+   Opened from Apps Script, the page calls the sheet through google.script.run.
+   Installed from raomuteeb.github.io/farm-book, it posts to the owner&#x27;s private
+   Apps Script link with a key the person pasted in once (kept on this device). */
+const GAS=!!window.google?.script?.run;
+const LS={get:k=&gt;{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set:(k,v)=&gt;{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del:k=&gt;{try{localStorage.removeItem(k)}catch(e){}}};
+let conn=GAS?null:LS.get(&#x27;fb.conn&#x27;);
+const codeOf=(url,key)=&gt;&#x27;FB1.&#x27;+btoa(url+&#x27;|&#x27;+key).replace(/=+$/,&#x27;&#x27;);
+const parseCode=c=&gt;{c=String(c||&#x27;&#x27;).trim();if(!c.startsWith(&#x27;FB1.&#x27;))return null;try{const[url,key]=atob(c.slice(4)).split(&#x27;|&#x27;);return /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url)&amp;&amp;key?{url,key}:null}catch(e){return null}};
+const gs=(fn,...a)=&gt;new Promise((ok,no)=&gt;{
+ if(GAS){window.google.script.run.withSuccessHandler(ok).withFailureHandler(no)[fn](...a);return}
+ if(!conn){no(new Error(&#x27;not_connected&#x27;));return}
+ fetch(conn.url,{method:&#x27;POST&#x27;,headers:{&#x27;Content-Type&#x27;:&#x27;text/plain;charset=utf-8&#x27;},body:JSON.stringify({key:conn.key,fn,args:a})})
+  .then(r=&gt;r.json()).then(j=&gt;j.ok?ok(j.result):no(new Error(j.error||&#x27;error&#x27;))).catch(()=&gt;no(new Error(&#x27;network&#x27;)))});
 const stamp=()=&gt;{const d=new Date();return today()+&#x27; &#x27;+pad(d.getHours())+&#x27;:&#x27;+pad(d.getMinutes())+&#x27;:&#x27;+pad(d.getSeconds())};
 function toRow(k,id,o){const row={&#x27;ID&#x27;:id},fmt={};
  T[k].fields.forEach(f=&gt;{const v=o[f.k];
@@ -896,22 +1011,49 @@ function milkFrom(mr,sr){const g={};const rec=r=&gt;g[r[&#x27;Record&#x27;]]||(g
  mr.forEach(r=&gt;{const o=rec(r);if(r[&#x27;Animal ID&#x27;])o.yields[r[&#x27;Animal ID&#x27;]]=num(pick(r,&#x27;Milk (kg)&#x27;,&#x27;Litres&#x27;));if(r[&#x27;Note&#x27;])o.note=String(r[&#x27;Note&#x27;])});
  sr.forEach(r=&gt;{const o=rec(r);if(r[&#x27;Buyer ID&#x27;])o.sales[r[&#x27;Buyer ID&#x27;]]={l:num(pick(r,&#x27;Milk (kg)&#x27;,&#x27;Litres&#x27;)),r:num(pick(r,&#x27;Rate (Rs per kg)&#x27;,&#x27;Rate (Rs per litre)&#x27;))}});
  return Object.values(g)}
-const fail=e=&gt;{const m=String(e?.message||e);if(/permission|access|denied|not have/i.test(m)){roMode();toast(&#x27;You can view this farm book but not change it.&#x27;)}else toast(&#x27;Could not save. Check your connection, then tap Refresh.&#x27;)};
-async function put(k,id,obj){if(ro){toast(&#x27;You can view this farm book but not change it.&#x27;);return}
+const fail=e=&gt;{const m=String(e?.message||e);if(m===&#x27;network&#x27;){toast(&#x27;No internet. Your change was not saved; connect and try again.&#x27;);load(true);return}if(m===&#x27;bad_key&#x27;){needConn(&#x27;Your key no longer works. Ask the owner for a new invite code.&#x27;);return}if(/permission|access|denied|not have|read_only/i.test(m)){roMode();toast(&#x27;You can view this farm book but not change it.&#x27;)}else toast(&#x27;Could not save. Check your connection, then tap Refresh.&#x27;)};
+async function put(k,id,obj){if(ro){toast(&#x27;You can view this farm book but not change it.&#x27;);return}if(offline){toast(&#x27;No internet. Connect, tap Refresh, then try again.&#x27;);return}
  const row={...obj,id};const i=S[k].findIndex(r=&gt;r.id===id);if(i&gt;=0)S[k][i]=row;else S[k].push(row);fillMonths();later();
  busy++;try{if(k===&#x27;milkday&#x27;){const{m,s,f}=milkRows(id,obj);await gs(&#x27;replaceRecord&#x27;,MILK,id,m,f);await gs(&#x27;replaceRecord&#x27;,SALES,id,s,f)}
-  else{const{row:r,fmt}=toRow(k,id,obj);await gs(&#x27;saveRow&#x27;,TAB[k],r,fmt)}}catch(e){fail(e)}finally{busy--}}
+  else{const{row:r,fmt}=toRow(k,id,obj);await gs(&#x27;saveRow&#x27;,TAB[k],r,fmt)}keep()}catch(e){fail(e)}finally{busy--}}
 async function del(k,id){S[k]=S[k].filter(r=&gt;r.id!==id);later();busy++;
- try{if(k===&#x27;milkday&#x27;){await gs(&#x27;deleteRecord&#x27;,MILK,id);await gs(&#x27;deleteRecord&#x27;,SALES,id)}else await gs(&#x27;deleteRow&#x27;,TAB[k],id)}catch(e){fail(e)}finally{busy--}}
+ try{if(k===&#x27;milkday&#x27;){await gs(&#x27;deleteRecord&#x27;,MILK,id);await gs(&#x27;deleteRecord&#x27;,SALES,id)}else await gs(&#x27;deleteRow&#x27;,TAB[k],id);keep()}catch(e){fail(e)}finally{busy--}}
 const newId=()=&gt;Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-async function load(quiet){if(busy)return;if(!quiet)banner(&#x27;Loading your farm book…&#x27;);
- try{const res=await gs(&#x27;getAll&#x27;,[...Object.values(TAB),MILK,SALES]);if(busy)return;lastLoad=Date.now();
+let offline=false;
+const keep=()=&gt;{if(!GAS&amp;&amp;!offline)LS.set(&#x27;fb.cache&#x27;,{v:2,t:stamp(),S,url:$(&#x27;sheet&#x27;).href,ro})};
+async function load(quiet){if(busy)return;if(!GAS&amp;&amp;!conn){needConn();return}if(!quiet)banner(&#x27;Loading your farm book…&#x27;);
+ try{const res=await gs(&#x27;getAll&#x27;,[...Object.values(TAB),MILK,SALES]);if(busy)return;lastLoad=Date.now();offline=false;
+  if(!GAS)setTimeout(keep,0);
   Object.entries(TAB).forEach(([k,t])=&gt;{S[k]=(res.data[t]||[]).filter(r=&gt;r[&#x27;ID&#x27;]!==&#x27;&#x27;).map(r=&gt;fromRow(k,r))});
   S.milkday=milkFrom(res.data[MILK]||[],res.data[SALES]||[]);
   if(res.url){$(&#x27;sheet&#x27;).href=res.url;$(&#x27;sheet&#x27;).hidden=false}
-  if(res.readOnly){roMode();banner(&#x27;You can view this farm book. Ask the owner to share the Google Sheet with you as Editor to add records.&#x27;)}else banner(&#x27;&#x27;);
+  if(res.readOnly){roMode();banner(GAS?&#x27;You can view this farm book. Ask the owner to share the Google Sheet with you as Editor to add records.&#x27;:&#x27;You can view this farm book. Ask the owner for an edit invite code to add records.&#x27;)}else banner(&#x27;&#x27;);
   fillMonths();later()}
- catch(e){banner(String(e?.message||e)===&#x27;offline&#x27;?&#x27;This page has to be opened from its Google Apps Script link to load and save records.&#x27;:&#x27;Could not load your records. Check your connection, then tap Refresh.&#x27;)}}
+ catch(e){const m=String(e?.message||e);
+  if(m===&#x27;bad_key&#x27;){needConn(&#x27;That key doesn’t work any more. Ask the owner for a new invite code.&#x27;);return}
+  const c=!GAS&amp;&amp;LS.get(&#x27;fb.cache&#x27;);
+  if(c?.v===2&amp;&amp;m===&#x27;network&#x27;){offline=true;KEYS.forEach(k=&gt;S[k]=c.S[k]||[]);if(c.url&amp;&amp;c.url!==&#x27;#&#x27;){$(&#x27;sheet&#x27;).href=c.url;$(&#x27;sheet&#x27;).hidden=false}if(c.ro)roMode();fillMonths();later();banner(&#x27;No internet. Showing your records as they were on &#x27;+fd(c.t.slice(0,10))+&#x27; at &#x27;+c.t.slice(11,16)+&#x27;. Changes can’t be saved until you’re online.&#x27;);return}
+  banner(m===&#x27;network&#x27;?&#x27;No internet. Connect, then tap Refresh.&#x27;:&#x27;Could not load your records. Tap Refresh to try again.&#x27;)}}
+/* connect and settings dialogs (installed app only) */
+function needConn(msg){$(&#x27;cmsg&#x27;).textContent=msg||&#x27;&#x27;;$(&#x27;cmsg&#x27;).className=msg?&#x27;full neg&#x27;:&#x27;full note-sm&#x27;;if(!$(&#x27;conn&#x27;).open)$(&#x27;conn&#x27;).showModal();banner(&#x27;Connect to your farm book to see your records.&#x27;)}
+$(&#x27;connf&#x27;).addEventListener(&#x27;submit&#x27;,async e=&gt;{e.preventDefault();
+ const u=$(&#x27;curl&#x27;).value.trim().replace(/\/dev$/,&#x27;/exec&#x27;),kk=$(&#x27;ckey&#x27;).value.trim();
+ const c=u||kk?(/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u)&amp;&amp;kk?{url:u,key:kk}:null):parseCode($(&#x27;ccode&#x27;).value);
+ if(!c){$(&#x27;cmsg&#x27;).textContent=u||kk?&#x27;Check the link (it ends with /exec) and the key.&#x27;:&#x27;That doesn’t look like an invite code. It starts with FB1.&#x27;;$(&#x27;cmsg&#x27;).className=&#x27;full neg&#x27;;return}
+ $(&#x27;cgo&#x27;).disabled=true;$(&#x27;cmsg&#x27;).textContent=&#x27;Checking…&#x27;;$(&#x27;cmsg&#x27;).className=&#x27;full note-sm&#x27;;
+ const was=conn;conn=c;
+ try{await gs(&#x27;getAll&#x27;,[]);LS.set(&#x27;fb.conn&#x27;,c);$(&#x27;ccode&#x27;).value=$(&#x27;curl&#x27;).value=$(&#x27;ckey&#x27;).value=&#x27;&#x27;;$(&#x27;conn&#x27;).close();ro=false;document.body.classList.remove(&#x27;ro&#x27;);load()}
+ catch(err){conn=was;const m=String(err?.message||err);$(&#x27;cmsg&#x27;).textContent=m===&#x27;bad_key&#x27;?&#x27;This code’s key doesn’t work. Ask the owner for a new invite code.&#x27;:m===&#x27;network&#x27;?&#x27;Couldn’t reach your farm book. Check the internet and the code, then try again.&#x27;:&#x27;Something went wrong: &#x27;+m;$(&#x27;cmsg&#x27;).className=&#x27;full neg&#x27;}
+ finally{$(&#x27;cgo&#x27;).disabled=false}});
+$(&#x27;setb&#x27;).addEventListener(&#x27;click&#x27;,async()=&gt;{$(&#x27;invs&#x27;).hidden=true;$(&#x27;smsg&#x27;).textContent=&#x27;&#x27;;$(&#x27;set&#x27;).showModal();
+ $(&#x27;sinfo&#x27;).textContent=ro?&#x27;Connected · view only&#x27;:&#x27;Connected · can add, edit and delete&#x27;;
+ if(ro){return}try{const k=await gs(&#x27;getKeys&#x27;);$(&#x27;iedit&#x27;).value=codeOf(conn.url,k.edit);$(&#x27;iview&#x27;).value=codeOf(conn.url,k.view);$(&#x27;invs&#x27;).hidden=false}catch(e){$(&#x27;smsg&#x27;).textContent=&#x27;Invite codes need the internet.&#x27;}});
+document.querySelectorAll(&#x27;[data-cp]&#x27;).forEach(b=&gt;b.addEventListener(&#x27;click&#x27;,async()=&gt;{const t=$(b.dataset.cp);try{await navigator.clipboard.writeText(t.value);$(&#x27;smsg&#x27;).textContent=&#x27;Copied. Send it to your brother, for example on WhatsApp.&#x27;}catch(e){t.select();$(&#x27;smsg&#x27;).textContent=&#x27;Selected: copy it with your phone’s Copy button.&#x27;}}));
+$(&#x27;sout&#x27;).addEventListener(&#x27;click&#x27;,()=&gt;{LS.del(&#x27;fb.conn&#x27;);LS.del(&#x27;fb.cache&#x27;);conn=null;KEYS.forEach(k=&gt;S[k]=[]);$(&#x27;set&#x27;).close();render();needConn()});
+$(&#x27;sclose&#x27;).addEventListener(&#x27;click&#x27;,()=&gt;$(&#x27;set&#x27;).close());
+$(&#x27;conn&#x27;).addEventListener(&#x27;cancel&#x27;,e=&gt;{if(!conn)e.preventDefault()});
+$(&#x27;connf&#x27;).addEventListener(&#x27;input&#x27;,()=&gt;{$(&#x27;cmsg&#x27;).textContent=&#x27;&#x27;});
+if(!GAS){$(&#x27;setb&#x27;).hidden=false;if(&#x27;serviceWorker&#x27; in navigator&amp;&amp;window.isSecureContext)navigator.serviceWorker.register(&#x27;sw.js&#x27;).catch(()=&gt;{})}
 $(&#x27;refresh&#x27;).addEventListener(&#x27;click&#x27;,()=&gt;load());
 document.addEventListener(&#x27;visibilitychange&#x27;,()=&gt;{if(document.visibilityState===&#x27;visible&#x27;&amp;&amp;Date.now()-lastLoad&gt;30000&amp;&amp;!$(&#x27;dlg&#x27;).open)load(true)});
 

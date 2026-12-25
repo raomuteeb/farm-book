@@ -2,8 +2,16 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Farm book</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1d4a2c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Farm book">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Sofia+Sans+Condensed:wght@700;800&display=swap" rel="stylesheet">
 <style>
@@ -16,12 +24,14 @@
 html{scroll-padding-top:72px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.05;margin:0}
-.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,4vw)}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,4vw,env(safe-area-inset-left,0px));padding-right:max(16px,4vw,env(safe-area-inset-right,0px))}
 header.top{background:var(--green);color:#fff}
+header.top{padding-top:env(safe-area-inset-top,0px)}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--green);z-index:6}
 header.top .wrap{display:flex;align-items:center;gap:16px;padding-block:18px 10px;flex-wrap:wrap}
 header.top h1{font-size:clamp(32px,5vw,46px);flex:1}
 header.top svg{width:150px;height:56px;flex:none}
-nav{background:var(--green);position:sticky;top:0;z-index:5;border-bottom:3px solid var(--wheat)}
+nav{background:var(--green);position:sticky;top:env(safe-area-inset-top,0px);z-index:5;border-bottom:3px solid var(--wheat)}
 nav .wrap{display:flex;gap:4px;overflow-x:auto;padding-block:6px}
 nav a{flex:none;color:#dfe9e1;text-decoration:none;padding:10px 14px;border-radius:8px;font-weight:600;min-height:44px;display:flex;align-items:center}
 nav a[aria-current]{background:var(--wheat);color:#1b1b12}
@@ -128,7 +138,7 @@ body.ro [data-add],body.ro [data-edit],body.ro [data-del]{display:none}
 <g fill="#141a15"><path d="M32 20 q8 -2 10 6 q-2 6 -10 4z"/><path d="M50 26 q6 -3 8 4 q-4 5 -8 2z"/><circle cx="78" cy="22" r="1.4"/></g>
 <path d="M75 15 l-2 -5 M80 16 l3 -4" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
 </svg>
-<button id="refresh" type="button" class="dl2">Refresh</button><a class="btn dl" id="sheet" href="#" target="_blank" rel="noopener" hidden>Open Google Sheet</a>
+<button id="refresh" type="button" class="dl2">Refresh</button><button id="setb" type="button" class="dl2" hidden>Settings</button><a class="btn dl" id="sheet" href="#" target="_blank" rel="noopener" hidden>Sheet</a>
 </div></header>
 <nav aria-label="Pages"><div class="wrap" id="nav">
 <a href="#dashboard">Dashboard</a><a href="#cattle">Cattle</a><a href="#milk-feed">Milk &amp; feed</a><a href="#land-crops">Land &amp; crops</a><a href="#workers">Workers</a><a href="#cash-flow">Cash flow</a><a href="#projects">Projects</a><a href="#salary">My salary</a><a href="#reminders">Reminders</a>
@@ -183,9 +193,25 @@ body.ro [data-add],body.ro [data-edit],body.ro [data-del]{display:none}
 </section>
 </main>
 
-<footer class="wrap note-sm" style="padding-block:0 28px">Farm book · version <span id="ver">2026-12-25</span></footer>
+<footer class="wrap note-sm" style="padding-block:0 28px">Farm book · version <span id="ver">2026-12-26</span></footer>
 
 <dialog id="dlg"><form id="frm" novalidate></form></dialog>
+<dialog id="conn"><form id="connf"><h3>Connect to your farm book</h3>
+<p class="full" style="margin:0">Paste the invite code you were given. It starts with <b>FB1.</b> You only do this once on each phone.</p>
+<label class="full">Invite code<textarea id="ccode" autocomplete="off" autocapitalize="off" spellcheck="false" style="min-height:96px"></textarea></label>
+<details class="full" id="cown"><summary style="cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center">I’m the owner, setting up for the first time</summary>
+<label style="margin-top:8px">Web app link from Apps Script<input id="curl" type="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec"></label>
+<label style="margin-top:10px">Edit key from makeKeys<input id="ckey" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="E-…"></label></details>
+<p class="full note-sm" id="cmsg" role="alert" style="margin:0"></p>
+<div class="btns"><button type="submit" class="pri" id="cgo">Connect</button></div></form></dialog>
+<dialog id="set"><form id="setf" onsubmit="return false"><h3>Settings</h3>
+<p class="full" id="sinfo" style="margin:0"></p>
+<div class="full" id="invs" hidden><p style="margin:6px 0">Invite someone: copy a code and send it to them. They paste it once in the app.</p>
+<label>Can add, edit and delete<textarea id="iedit" readonly style="min-height:70px"></textarea></label><button type="button" data-cp="iedit" style="margin:6px 0 12px">Copy edit code</button>
+<label>View only<textarea id="iview" readonly style="min-height:70px"></textarea></label><button type="button" data-cp="iview" style="margin-top:6px">Copy view-only code</button>
+<p class="note-sm">To lock everyone out, run <b>makeKeys</b> again in Apps Script. Then connect again with the new key and send new codes.</p></div>
+<p class="full note-sm" id="smsg" role="status" style="margin:0"></p>
+<div class="btns"><button type="button" id="sout">Disconnect this phone</button><button type="button" class="pri" id="sclose">Close</button></div></form></dialog>
 <dialog id="ask"><form id="askf"><h3>Delete this entry?</h3><p class="full" id="askt"></p><div class="btns"><button type="button" id="askno">Keep</button><button type="submit" class="pri" id="askyes">Delete</button></div></form></dialog>
 <div id="toast" role="status"><span id="toastt"></span><button type="button" id="undo">Undo</button></div>
 
@@ -506,7 +532,20 @@ const banner=t=>{$('banner').textContent=t||''};
 const roMode=()=>{ro=true;document.body.classList.add('ro');document.querySelectorAll('.tick').forEach(e=>e.disabled=true)};
 const TAB={projects:'Projects',projexp:'Project expenses',salin:'Salary received',salout:'Salary spending',cattle:'Cattle',buyers:'Milk buyers',buyerpay:'Buyer payments',feed:'Feed',cexp:'Cattle expenses',plots:'Rented land',crops:'Crops',cropmoney:'Land and crop money',workers:'Workers',wages:'Salary payments',ledger:'Cash entries',notes:'Reminders'};
 const MILK='Milk',SALES='Milk sales';
-const gs=(fn,...a)=>new Promise((ok,no)=>{const r=window.google?.script?.run;if(!r){no(new Error('offline'));return}r.withSuccessHandler(ok).withFailureHandler(no)[fn](...a)});
+/* ---------- connection: Google-login page or installed app ----------
+   Opened from Apps Script, the page calls the sheet through google.script.run.
+   Installed from raomuteeb.github.io/farm-book, it posts to the owner's private
+   Apps Script link with a key the person pasted in once (kept on this device). */
+const GAS=!!window.google?.script?.run;
+const LS={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+let conn=GAS?null:LS.get('fb.conn');
+const codeOf=(url,key)=>'FB1.'+btoa(url+'|'+key).replace(/=+$/,'');
+const parseCode=c=>{c=String(c||'').trim();if(!c.startsWith('FB1.'))return null;try{const[url,key]=atob(c.slice(4)).split('|');return /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url)&&key?{url,key}:null}catch(e){return null}};
+const gs=(fn,...a)=>new Promise((ok,no)=>{
+ if(GAS){window.google.script.run.withSuccessHandler(ok).withFailureHandler(no)[fn](...a);return}
+ if(!conn){no(new Error('not_connected'));return}
+ fetch(conn.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:conn.key,fn,args:a})})
+  .then(r=>r.json()).then(j=>j.ok?ok(j.result):no(new Error(j.error||'error'))).catch(()=>no(new Error('network')))});
 const stamp=()=>{const d=new Date();return today()+' '+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds())};
 function toRow(k,id,o){const row={'ID':id},fmt={};
  T[k].fields.forEach(f=>{const v=o[f.k];
@@ -536,22 +575,49 @@ function milkFrom(mr,sr){const g={};const rec=r=>g[r['Record']]||(g[r['Record']]
  mr.forEach(r=>{const o=rec(r);if(r['Animal ID'])o.yields[r['Animal ID']]=num(pick(r,'Milk (kg)','Litres'));if(r['Note'])o.note=String(r['Note'])});
  sr.forEach(r=>{const o=rec(r);if(r['Buyer ID'])o.sales[r['Buyer ID']]={l:num(pick(r,'Milk (kg)','Litres')),r:num(pick(r,'Rate (Rs per kg)','Rate (Rs per litre)'))}});
  return Object.values(g)}
-const fail=e=>{const m=String(e?.message||e);if(/permission|access|denied|not have/i.test(m)){roMode();toast('You can view this farm book but not change it.')}else toast('Could not save. Check your connection, then tap Refresh.')};
-async function put(k,id,obj){if(ro){toast('You can view this farm book but not change it.');return}
+const fail=e=>{const m=String(e?.message||e);if(m==='network'){toast('No internet. Your change was not saved; connect and try again.');load(true);return}if(m==='bad_key'){needConn('Your key no longer works. Ask the owner for a new invite code.');return}if(/permission|access|denied|not have|read_only/i.test(m)){roMode();toast('You can view this farm book but not change it.')}else toast('Could not save. Check your connection, then tap Refresh.')};
+async function put(k,id,obj){if(ro){toast('You can view this farm book but not change it.');return}if(offline){toast('No internet. Connect, tap Refresh, then try again.');return}
  const row={...obj,id};const i=S[k].findIndex(r=>r.id===id);if(i>=0)S[k][i]=row;else S[k].push(row);fillMonths();later();
  busy++;try{if(k==='milkday'){const{m,s,f}=milkRows(id,obj);await gs('replaceRecord',MILK,id,m,f);await gs('replaceRecord',SALES,id,s,f)}
-  else{const{row:r,fmt}=toRow(k,id,obj);await gs('saveRow',TAB[k],r,fmt)}}catch(e){fail(e)}finally{busy--}}
+  else{const{row:r,fmt}=toRow(k,id,obj);await gs('saveRow',TAB[k],r,fmt)}keep()}catch(e){fail(e)}finally{busy--}}
 async function del(k,id){S[k]=S[k].filter(r=>r.id!==id);later();busy++;
- try{if(k==='milkday'){await gs('deleteRecord',MILK,id);await gs('deleteRecord',SALES,id)}else await gs('deleteRow',TAB[k],id)}catch(e){fail(e)}finally{busy--}}
+ try{if(k==='milkday'){await gs('deleteRecord',MILK,id);await gs('deleteRecord',SALES,id)}else await gs('deleteRow',TAB[k],id);keep()}catch(e){fail(e)}finally{busy--}}
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-async function load(quiet){if(busy)return;if(!quiet)banner('Loading your farm book…');
- try{const res=await gs('getAll',[...Object.values(TAB),MILK,SALES]);if(busy)return;lastLoad=Date.now();
+let offline=false;
+const keep=()=>{if(!GAS&&!offline)LS.set('fb.cache',{v:2,t:stamp(),S,url:$('sheet').href,ro})};
+async function load(quiet){if(busy)return;if(!GAS&&!conn){needConn();return}if(!quiet)banner('Loading your farm book…');
+ try{const res=await gs('getAll',[...Object.values(TAB),MILK,SALES]);if(busy)return;lastLoad=Date.now();offline=false;
+  if(!GAS)setTimeout(keep,0);
   Object.entries(TAB).forEach(([k,t])=>{S[k]=(res.data[t]||[]).filter(r=>r['ID']!=='').map(r=>fromRow(k,r))});
   S.milkday=milkFrom(res.data[MILK]||[],res.data[SALES]||[]);
   if(res.url){$('sheet').href=res.url;$('sheet').hidden=false}
-  if(res.readOnly){roMode();banner('You can view this farm book. Ask the owner to share the Google Sheet with you as Editor to add records.')}else banner('');
+  if(res.readOnly){roMode();banner(GAS?'You can view this farm book. Ask the owner to share the Google Sheet with you as Editor to add records.':'You can view this farm book. Ask the owner for an edit invite code to add records.')}else banner('');
   fillMonths();later()}
- catch(e){banner(String(e?.message||e)==='offline'?'This page has to be opened from its Google Apps Script link to load and save records.':'Could not load your records. Check your connection, then tap Refresh.')}}
+ catch(e){const m=String(e?.message||e);
+  if(m==='bad_key'){needConn('That key doesn’t work any more. Ask the owner for a new invite code.');return}
+  const c=!GAS&&LS.get('fb.cache');
+  if(c?.v===2&&m==='network'){offline=true;KEYS.forEach(k=>S[k]=c.S[k]||[]);if(c.url&&c.url!=='#'){$('sheet').href=c.url;$('sheet').hidden=false}if(c.ro)roMode();fillMonths();later();banner('No internet. Showing your records as they were on '+fd(c.t.slice(0,10))+' at '+c.t.slice(11,16)+'. Changes can’t be saved until you’re online.');return}
+  banner(m==='network'?'No internet. Connect, then tap Refresh.':'Could not load your records. Tap Refresh to try again.')}}
+/* connect and settings dialogs (installed app only) */
+function needConn(msg){$('cmsg').textContent=msg||'';$('cmsg').className=msg?'full neg':'full note-sm';if(!$('conn').open)$('conn').showModal();banner('Connect to your farm book to see your records.')}
+$('connf').addEventListener('submit',async e=>{e.preventDefault();
+ const u=$('curl').value.trim().replace(/\/dev$/,'/exec'),kk=$('ckey').value.trim();
+ const c=u||kk?(/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u)&&kk?{url:u,key:kk}:null):parseCode($('ccode').value);
+ if(!c){$('cmsg').textContent=u||kk?'Check the link (it ends with /exec) and the key.':'That doesn’t look like an invite code. It starts with FB1.';$('cmsg').className='full neg';return}
+ $('cgo').disabled=true;$('cmsg').textContent='Checking…';$('cmsg').className='full note-sm';
+ const was=conn;conn=c;
+ try{await gs('getAll',[]);LS.set('fb.conn',c);$('ccode').value=$('curl').value=$('ckey').value='';$('conn').close();ro=false;document.body.classList.remove('ro');load()}
+ catch(err){conn=was;const m=String(err?.message||err);$('cmsg').textContent=m==='bad_key'?'This code’s key doesn’t work. Ask the owner for a new invite code.':m==='network'?'Couldn’t reach your farm book. Check the internet and the code, then try again.':'Something went wrong: '+m;$('cmsg').className='full neg'}
+ finally{$('cgo').disabled=false}});
+$('setb').addEventListener('click',async()=>{$('invs').hidden=true;$('smsg').textContent='';$('set').showModal();
+ $('sinfo').textContent=ro?'Connected · view only':'Connected · can add, edit and delete';
+ if(ro){return}try{const k=await gs('getKeys');$('iedit').value=codeOf(conn.url,k.edit);$('iview').value=codeOf(conn.url,k.view);$('invs').hidden=false}catch(e){$('smsg').textContent='Invite codes need the internet.'}});
+document.querySelectorAll('[data-cp]').forEach(b=>b.addEventListener('click',async()=>{const t=$(b.dataset.cp);try{await navigator.clipboard.writeText(t.value);$('smsg').textContent='Copied. Send it to your brother, for example on WhatsApp.'}catch(e){t.select();$('smsg').textContent='Selected: copy it with your phone’s Copy button.'}}));
+$('sout').addEventListener('click',()=>{LS.del('fb.conn');LS.del('fb.cache');conn=null;KEYS.forEach(k=>S[k]=[]);$('set').close();render();needConn()});
+$('sclose').addEventListener('click',()=>$('set').close());
+$('conn').addEventListener('cancel',e=>{if(!conn)e.preventDefault()});
+$('connf').addEventListener('input',()=>{$('cmsg').textContent=''});
+if(!GAS){$('setb').hidden=false;if('serviceWorker' in navigator&&window.isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{})}
 $('refresh').addEventListener('click',()=>load());
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-lastLoad>30000&&!$('dlg').open)load(true)});
 

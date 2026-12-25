@@ -10,6 +10,7 @@
 // If GitHub can't be reached, the Index.html saved in this project is used instead.
 var REPO_ = 'raomuteeb/farm-book';
 var BRANCH_ = 'main';
+var PAGE_FILE_ = 'docs/index.html';
 
 function page_(fresh) {
   var cache = CacheService.getScriptCache();
@@ -19,10 +20,10 @@ function page_(fresh) {
   }
   try {
     var token = PropertiesService.getScriptProperties().getProperty('GITHUB_TOKEN');
-    var headers = { Accept: 'application/vnd.github.raw' };
-    if (token) headers.Authorization = 'Bearer ' + token.trim();
-    var res = UrlFetchApp.fetch('https://api.github.com/repos/' + REPO_ + '/contents/Index.html?ref=' + BRANCH_,
-      { headers: headers, muteHttpExceptions: true });
+    var res = token
+      ? UrlFetchApp.fetch('https://api.github.com/repos/' + REPO_ + '/contents/' + PAGE_FILE_ + '?ref=' + BRANCH_,
+          { headers: { Accept: 'application/vnd.github.raw', Authorization: 'Bearer ' + token.trim() }, muteHttpExceptions: true })
+      : UrlFetchApp.fetch('https://raw.githubusercontent.com/' + REPO_ + '/' + BRANCH_ + '/' + PAGE_FILE_, { muteHttpExceptions: true });
     if (res.getResponseCode() === 200) {
       var html = res.getContentText();
       if (html.indexOf('<html') >= 0) {
@@ -43,11 +44,57 @@ function doGet(e) {
 
 /** Run from the editor to check that GitHub can be reached. */
 function testGitHub() {
-  var token = PropertiesService.getScriptProperties().getProperty('GITHUB_TOKEN');
-  var res = UrlFetchApp.fetch('https://api.github.com/repos/' + REPO_ + '/contents/Index.html?ref=' + BRANCH_,
-    { headers: { Accept: 'application/vnd.github.raw', Authorization: 'Bearer ' + (token || '').trim() }, muteHttpExceptions: true });
+  var res = UrlFetchApp.fetch('https://raw.githubusercontent.com/' + REPO_ + '/' + BRANCH_ + '/' + PAGE_FILE_, { muteHttpExceptions: true });
   Logger.log(res.getResponseCode() === 200 ? 'GitHub works: the app will load its latest version.' :
-    'GitHub answered ' + res.getResponseCode() + '. Check the GITHUB_TOKEN script property.');
+    'GitHub answered ' + res.getResponseCode() + '. Is the farm-book repository public?');
+}
+
+/* ---------- private connection for the installed app ----------
+   The installed app (raomuteeb.github.io/farm-book) sends its requests here with a key.
+   Run makeKeys() once from the editor. EDIT_KEY can add, change and delete; VIEW_KEY can only read. */
+
+function makeKeys() {
+  var p = PropertiesService.getScriptProperties();
+  var k = function (t) { return t + '-' + Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '').slice(0, 12); };
+  p.setProperty('EDIT_KEY', k('E'));
+  p.setProperty('VIEW_KEY', k('V'));
+  Logger.log('New keys made. Your edit key (copy it into the app):\n' + p.getProperty('EDIT_KEY') +
+    '\nOld keys no longer work. Everyone has to connect again with a new invite code.');
+}
+
+function json_(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  try {
+    var req = JSON.parse(e.postData.contents);
+    var p = PropertiesService.getScriptProperties();
+    var edit = p.getProperty('EDIT_KEY'), view = p.getProperty('VIEW_KEY');
+    var key = String(req.key || '');
+    var canWrite = !!edit && key === edit, canRead = canWrite || (!!view && key === view);
+    if (!canRead) return json_({ ok: false, error: 'bad_key' });
+    var a = req.args || [];
+    switch (req.fn) {
+      case 'getAll': return json_({ ok: true, result: getAll_(a[0], !canWrite) });
+      case 'getKeys': return canWrite ? json_({ ok: true, result: { edit: edit, view: view } }) : json_({ ok: false, error: 'read_only' });
+    }
+    if (!canWrite) return json_({ ok: false, error: 'read_only' });
+    switch (req.fn) {
+      case 'saveRow': return json_({ ok: true, result: saveRow_(a[0], a[1], a[2]) });
+      case 'deleteRow': return json_({ ok: true, result: deleteRow_(a[0], a[1]) });
+      case 'replaceRecord': return json_({ ok: true, result: replaceRecord_(a[0], a[1], a[2], a[3]) });
+      case 'deleteRecord': return json_({ ok: true, result: deleteRecord_(a[0], a[1]) });
+    }
+    return json_({ ok: false, error: 'unknown' });
+  } catch (err) {
+    return json_({ ok: false, error: String(err && err.message || err) });
+  }
+}
+
+// Calls from the Google-login page (google.script.run) must come from a signed-in person.
+function requireUser_() {
+  if (!Session.getActiveUser().getEmail()) throw new Error('Please sign in to Google to use Farm book.');
 }
 
 function book_() {
@@ -144,6 +191,11 @@ function renameColumns_(ss) {
 
 /** Read every tab the page asks for. */
 function getAll(tabs) {
+  requireUser_();
+  return getAll_(tabs, !canEdit_());
+}
+
+function getAll_(tabs, readOnly) {
   var ss = book_();
   try { withLock_(function () { renameColumns_(ss); }); } catch (e) { /* view-only people can't rename; the page reads old names too */ }
   var tz = ss.getSpreadsheetTimeZone();
@@ -163,7 +215,7 @@ function getAll(tabs) {
       return o;
     });
   });
-  return { data: out, url: ss.getUrl(), readOnly: !canEdit_() };
+  return { data: out, url: ss.getUrl(), readOnly: !!readOnly };
 }
 
 function findRow_(sh, col, value) {
@@ -183,6 +235,11 @@ function withLock_(fn) {
 
 /** Add or update one row, matched by its ID. */
 function saveRow(tab, row, fmt) {
+  requireUser_();
+  return saveRow_(tab, row, fmt);
+}
+
+function saveRow_(tab, row, fmt) {
   return withLock_(function () {
     var sh = sheet_(tab, true);
     var h = ensureCols_(sh, Object.keys(row));
@@ -197,6 +254,11 @@ function saveRow(tab, row, fmt) {
 }
 
 function deleteRow(tab, id) {
+  requireUser_();
+  return deleteRow_(tab, id);
+}
+
+function deleteRow_(tab, id) {
   return withLock_(function () {
     var sh = sheet_(tab, false);
     if (!sh) return true;
@@ -207,6 +269,11 @@ function deleteRow(tab, id) {
 
 /** Replace all rows that belong to one record (used for milk). */
 function replaceRecord(tab, rec, rows, fmt) {
+  requireUser_();
+  return replaceRecord_(tab, rec, rows, fmt);
+}
+
+function replaceRecord_(tab, rec, rows, fmt) {
   return withLock_(function () {
     var sh = sheet_(tab, true);
     var keys = ['ID', 'Record'];
@@ -225,6 +292,11 @@ function replaceRecord(tab, rec, rows, fmt) {
 }
 
 function deleteRecord(tab, rec) {
+  requireUser_();
+  return deleteRecord_(tab, rec);
+}
+
+function deleteRecord_(tab, rec) {
   return withLock_(function () {
     var sh = sheet_(tab, false);
     if (!sh) return true;
