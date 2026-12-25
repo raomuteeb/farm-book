@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Farm book setup</title>
+<meta name="claude:search" content="Step-by-step guide to set up the Farm book app in your own Google account. You make a Google Sheet, paste two files into Apps Script with copy buttons, deploy it as a private web app, and add it to an iPhone Home Screen. Green and white instruction page.">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&family=Sofia+Sans+Condensed:wght@800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1511);--ink:light-dark(#141a15,#ecf1ea);--mute:light-dark(#5b665d,#a3ada4);--soft:light-dark(#f3f6f1,#18201a);--line:light-dark(#e3e7e1,#263029);--green:#1d4a2c;--wheat:#f2c230}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.05;margin:0}
+header{background:var(--green);color:#fff;border-bottom:3px solid var(--wheat)}
+.w{max-width:820px;margin:0 auto;padding-inline:max(16px,4vw)}
+header .w{padding-block:28px}
+header h1{font-size:clamp(34px,6vw,50px)}
+header p{margin:10px 0 0;color:#dfe9e1;max-width:60ch}
+main{padding-block:20px 64px}
+h2{font-size:30px;margin:36px 0 12px}
+ol{padding-left:1.4em}li{margin-bottom:12px}
+b.ui{background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:0 6px;font-weight:600;white-space:nowrap}
+.box{background:var(--soft);border-radius:12px;padding:14px 18px;margin:14px 0}
+.warn{border-inline-start:4px solid var(--wheat)}
+.file{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.file code{font-weight:600}
+button{font:inherit;font-weight:600;min-height:44px;padding:8px 18px;border-radius:8px;border:0;background:var(--wheat);color:#1b1b12;cursor:pointer}
+button:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+textarea{width:100%;height:120px;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--bg);color:var(--ink)}
+.ok{color:light-dark(#1f7a3d,#7fd497);font-weight:600}
+</style></head><body>
+<header><div class="w"><h1>Set up Farm book in your Google account</h1>
+<p>About 15 minutes, once. Do steps 1 to 5 on a computer (laptop or desktop). After that the app works on your iPhone and family members' phones.</p></div></header>
+<main class="w">
+<div class="box warn" id="update">
+<h2 style="margin:0 0 6px">Last manual update: automatic updates from GitHub</h2>
+<p style="margin:0 0 8px">After this, new versions reach the app by themselves. This update also brings <b>Projects</b>, <b>My salary</b>, milk in <b>kg</b> and comma decimals (<b>4,5</b>). Do it on a computer, about 10 minutes.</p>
+<h3 style="margin:14px 0 4px;font:600 18px/1.3 inherit">A. Make a read-only GitHub key</h3>
+<ol style="margin:0">
+<li>Open <a href="https://github.com/settings/personal-access-tokens/new">github.com/settings/personal-access-tokens/new</a>, signed in as <b>raomuteeb</b>.</li>
+<li><b>Token name:</b> Farm book app. <b>Expiration:</b> pick the longest option offered (for example 1 year, or No expiration).</li>
+<li><b>Repository access:</b> <b class="ui">Only select repositories</b> → choose <b>farm-book</b>.</li>
+<li><b>Permissions</b> → <b>Repository permissions</b> → <b>Contents</b>: <b class="ui">Read-only</b>. Leave everything else as it is.</li>
+<li>Click <b class="ui">Generate token</b> and copy the key (it starts with <code>github_pat_</code>). GitHub shows it only once.</li>
+</ol>
+<h3 style="margin:14px 0 4px;font:600 18px/1.3 inherit">B. Put the key and the new files in Apps Script</h3>
+<ol style="margin:0">
+<li>Open your <b>Farm book</b> Google Sheet → <b class="ui">Extensions</b> → <b class="ui">Apps Script</b>.</li>
+<li>Click the gear icon <b class="ui">Project Settings</b> on the left. At the bottom, under <b>Script Properties</b>, click <b class="ui">Add script property</b>. Property: <b>GITHUB_TOKEN</b>, Value: paste the key. Click <b class="ui">Save script properties</b>.</li>
+<li>Click the <b class="ui">&lt; &gt;</b> Editor icon on the left. Click <b class="ui">Code.gs</b>, select all (Ctrl+A or Cmd+A), delete, and paste the new one.
+<div class="file"><button type="button" data-copy="code">Copy Code.gs</button><span class="ok" role="status"></span></div></li>
+<li>Click <b class="ui">Index.html</b>, select all, delete, and paste the new one. It stays as a backup in case GitHub can't be reached.
+<div class="file"><button type="button" data-copy="index">Copy Index.html</button><span class="ok" role="status"></span></div></li>
+<li>Click <b class="ui">Save</b>.</li>
+<li>At the top, in the box next to <b class="ui">Debug</b>, choose <b>testGitHub</b> and click <b class="ui">Run</b>. Google asks for one new permission, to connect to an external service: click <b class="ui">Review permissions</b> → your account → <b class="ui">Advanced</b> → <b class="ui">Go to Farm book</b> → <b class="ui">Allow</b>. The log should say <i>"GitHub works"</i>. If it shows a number like 401 or 404, check the key and the repository choice in part A.</li>
+<li><b class="ui">Deploy</b> → <b class="ui">Manage deployments</b> → pencil icon → <b>Version</b>: <b class="ui">New version</b> → <b class="ui">Deploy</b>.</li>
+<li>Open the app. At the bottom it should say <b>version 2026-12-25</b>. Your brothers will be asked once to allow the new permission, the same way.</li>
+</ol>
+<p style="margin:10px 0 0"><b>From now on:</b> tell Claude what to change. Claude saves it to GitHub, and the app shows it within about 5 minutes (add <code>?fresh=1</code> to the end of the app's link to see it at once). You don't paste anything unless Claude says the Code.gs file changed, which is rare. If the key expires, the app keeps working on the backup copy; make a new key (part A) and replace the script property.</p>
+</div>
+
+
+<h2>1. Make the Google Sheet</h2>
+<ol>
+<li>On a computer, sign in to your Google account and open <a href="https://sheets.new">sheets.new</a>. A new blank Google Sheet opens.</li>
+<li>Click <b class="ui">Untitled spreadsheet</b> at the top left and name it <b>Farm book</b>.</li>
+</ol>
+
+<h2>2. Add the app's two files</h2>
+<ol>
+<li>In the sheet's menu, click <b class="ui">Extensions</b> → <b class="ui">Apps Script</b>. A code editor opens in a new tab.</li>
+<li>At the top, click <b class="ui">Untitled project</b> and rename it <b>Farm book</b>.</li>
+<li>You'll see a file called <b>Code.gs</b> with a few lines in it. Click inside it, select everything (Ctrl+A, or Cmd+A on Mac) and delete it. Then copy the first file below and paste it in.
+<div class="file"><code>Code.gs</code><button type="button" data-copy="code">Copy Code.gs</button><span id="m-code" class="ok" role="status"></span></div></li>
+<li>On the left, next to <b>Files</b>, click <b class="ui">+</b> → <b class="ui">HTML</b>. Name it exactly <b>Index</b> (capital I, no ".html"; the editor adds that itself) and press Enter.</li>
+<li>Delete everything in the new Index.html file, then copy the second file and paste it in.
+<div class="file"><code>Index.html</code><button type="button" data-copy="index">Copy Index.html</button><span id="m-index" class="ok" role="status"></span></div></li>
+<li>Click the <b class="ui">Save</b> icon (the floppy disk) at the top.</li>
+</ol>
+
+<h2>3. Connect it to your sheet</h2>
+<ol>
+<li>Click <b class="ui">Code.gs</b> on the left. At the top, in the box next to <b class="ui">Debug</b>, choose <b>setup</b>, then click <b class="ui">Run</b>.</li>
+<li>Google asks for permission. Click <b class="ui">Review permissions</b> and choose your account.</li>
+<li>You'll see <i>"Google hasn't verified this app"</i>. That's normal for an app you made yourself. Click <b class="ui">Advanced</b> → <b class="ui">Go to Farm book (unsafe)</b> → <b class="ui">Allow</b>.</li>
+<li>The log at the bottom says <i>"Farm book is linked to: Farm book"</i>. This also sets the sheet's time zone to Pakistan.</li>
+</ol>
+
+<h2>4. Turn it into a private web app</h2>
+<ol>
+<li>At the top right, click <b class="ui">Deploy</b> → <b class="ui">New deployment</b>.</li>
+<li>Click the gear icon next to <b>Select type</b> and choose <b class="ui">Web app</b>.</li>
+<li>Fill in:
+ <ul><li>Description: <b>Farm book</b></li>
+ <li>Execute as: <b>User accessing the web app</b></li>
+ <li>Who has access: <b>Anyone with Google account</b></li></ul></li>
+<li>Click <b class="ui">Deploy</b>. Copy the <b>Web app URL</b> it shows (it starts with https://script.google.com/macros/s/…). This is your app's link. Save it somewhere, for example in a WhatsApp message to yourself.</li>
+<li>Open that link on the computer. If Google asks for permission again, allow it as in step 3. The app opens and is empty, ready for your records.</li>
+</ol>
+<div class="box"><b>Why it's private:</b> the app runs as whoever opens it, and it reads and writes your Google Sheet. Someone who has the link but no access to your sheet sees an error instead of your records.</div>
+
+<h2>5. Put it on your iPhone</h2>
+<ol>
+<li>Open the app's link in <b>Safari</b> on your iPhone and sign in to the same Google account.</li>
+<li>Tap the <b class="ui">Share</b> button (square with an arrow), then <b class="ui">Add to Home Screen</b>, name it <b>Farm book</b> and tap <b class="ui">Add</b>.</li>
+</ol>
+<div class="box warn">If the iPhone shows <i>"Sorry, unable to open the file at this time"</i>, you're probably signed in to more than one Google account in Safari. Sign out of the other accounts, or sign in only to the farm account.</div>
+
+<h2>6. Share with family</h2>
+<ol>
+<li>Open the <b>Farm book</b> Google Sheet and click <b class="ui">Share</b>. Add each family member's Gmail address:
+ <ul><li><b>Editor</b>: can add and change records.</li>
+ <li><b>Viewer</b>: can only see them.</li></ul></li>
+<li>Send them the app's link. The first time they open it, they'll see the same "hasn't verified" screen: <b class="ui">Advanced</b> → <b class="ui">Go to Farm book</b> → <b class="ui">Allow</b>.</li>
+</ol>
+
+<h2>Good to know</h2>
+<ul>
+<li>All your records are in the Google Sheet, one tab per list (Cattle, Milk, Milk sales, Workers…). Open it at any time. <b class="ui">File</b> → <b class="ui">Download</b> → <b class="ui">Microsoft Excel</b> gives you an Excel copy.</li>
+<li>Add and edit records in the app rather than typing in the sheet, so the app's links between records (animal, buyer, plot) stay correct. Don't rename the columns.</li>
+<li>When a family member adds something, tap <b class="ui">Refresh</b> in the app to see it.</li>
+<li><b>Updating the app later:</b> when Claude gives you a new Index.html, paste it over the old one and save. Then go to <b class="ui">Deploy</b> → <b class="ui">Manage deployments</b>, click the pencil, set <b>Version</b> to <b class="ui">New version</b> and click <b class="ui">Deploy</b>. The link stays the same.</li>
+</ul>
+
+<h2>The files</h2>
+<p>The copy buttons above copy these. You can also select the text in a box and copy it yourself.</p>
+<label for="code"><b>Code.gs</b></label><textarea id="code" readonly spellcheck="false">/**
+ * Farm book: Google Apps Script back end.
+ * Stores every list in a tab of the Google Sheet this script is attached to.
+ * Source: github.com/raomuteeb/farm-book
+ * @OnlyCurrentDoc
+ */
+
+// The app&#x27;s page is loaded from GitHub so updates arrive without pasting code.
+// Script property GITHUB_TOKEN holds a read-only key for the repository.
+// If GitHub can&#x27;t be reached, the Index.html saved in this project is used instead.
+var REPO_ = &#x27;raomuteeb/farm-book&#x27;;
+var BRANCH_ = &#x27;main&#x27;;
+
+function page_(fresh) {
+  var cache = CacheService.getScriptCache();
+  if (!fresh) {
+    var hit = cache.get(&#x27;page&#x27;);
+    if (hit) return hit;
+  }
+  try {
+    var token = PropertiesService.getScriptProperties().getProperty(&#x27;GITHUB_TOKEN&#x27;);
+    var headers = { Accept: &#x27;application/vnd.github.raw&#x27; };
+    if (token) headers.Authorization = &#x27;Bearer &#x27; + token.trim();
+    var res = UrlFetchApp.fetch(&#x27;https://api.github.com/repos/&#x27; + REPO_ + &#x27;/contents/Index.html?ref=&#x27; + BRANCH_,
+      { headers: headers, muteHttpExceptions: true });
+    if (res.getResponseCode() === 200) {
+      var html = res.getContentText();
+      if (html.indexOf(&#x27;&lt;html&#x27;) &gt;= 0) {
+        try { cache.put(&#x27;page&#x27;, html, 300); } catch (e) { /* too large to cache: fine */ }
+        return html;
+      }
+    }
+  } catch (e) { /* fall back below */ }
+  return HtmlService.createHtmlOutputFromFile(&#x27;Index&#x27;).getContent();
+}
+
+function doGet(e) {
+  var fresh = e &amp;&amp; e.parameter &amp;&amp; e.parameter.fresh;
+  return HtmlService.createHtmlOutput(page_(fresh))
+    .setTitle(&#x27;Farm book&#x27;)
+    .addMetaTag(&#x27;viewport&#x27;, &#x27;width=device-width, initial-scale=1&#x27;);
+}
+
+/** Run from the editor to check that GitHub can be reached. */
+function testGitHub() {
+  var token = PropertiesService.getScriptProperties().getProperty(&#x27;GITHUB_TOKEN&#x27;);
+  var res = UrlFetchApp.fetch(&#x27;https://api.github.com/repos/&#x27; + REPO_ + &#x27;/contents/Index.html?ref=&#x27; + BRANCH_,
+    { headers: { Accept: &#x27;application/vnd.github.raw&#x27;, Authorization: &#x27;Bearer &#x27; + (token || &#x27;&#x27;).trim() }, muteHttpExceptions: true });
+  Logger.log(res.getResponseCode() === 200 ? &#x27;GitHub works: the app will load its latest version.&#x27; :
+    &#x27;GitHub answered &#x27; + res.getResponseCode() + &#x27;. Check the GITHUB_TOKEN script property.&#x27;);
+}
+
+function book_() {
+  var ss = SpreadsheetApp.getActive();
+  if (ss) return ss;
+  var id = PropertiesService.getScriptProperties().getProperty(&#x27;SHEET_ID&#x27;);
+  return SpreadsheetApp.openById(id);
+}
+
+/** Run this once from the editor: it links the app to this sheet and asks for permission. */
+function setup() {
+  var ss = SpreadsheetApp.getActive();
+  PropertiesService.getScriptProperties().setProperty(&#x27;SHEET_ID&#x27;, ss.getId());
+  ss.setSpreadsheetTimeZone(&#x27;Asia/Karachi&#x27;);
+  Logger.log(&#x27;Farm book is linked to: &#x27; + ss.getName());
+}
+
+function sheet_(name, create) {
+  var ss = book_();
+  var sh = ss.getSheetByName(name);
+  if (!sh &amp;&amp; create) {
+    sh = ss.insertSheet(name);
+    sh.getRange(1, 1).setValue(&#x27;ID&#x27;).setFontWeight(&#x27;bold&#x27;);
+    sh.setFrozenRows(1);
+    // Remove the empty starter tab once real tabs exist.
+    var first = ss.getSheetByName(&#x27;Sheet1&#x27;);
+    if (first &amp;&amp; first.getLastRow() === 0 &amp;&amp; ss.getSheets().length &gt; 1) ss.deleteSheet(first);
+  }
+  return sh;
+}
+
+function headers_(sh) {
+  var n = sh.getLastColumn();
+  return n ? sh.getRange(1, 1, 1, n).getValues()[0].map(String) : [];
+}
+
+function ensureCols_(sh, keys) {
+  var h = headers_(sh);
+  var miss = keys.filter(function (k) { return h.indexOf(k) &lt; 0; });
+  if (miss.length) {
+    sh.getRange(1, h.length + 1, 1, miss.length).setValues([miss]).setFontWeight(&#x27;bold&#x27;);
+    h = h.concat(miss);
+  }
+  return h;
+}
+
+var FORMATS_ = { text: &#x27;@&#x27;, date: &#x27;yyyy-mm-dd&#x27;, month: &#x27;yyyy-mm&#x27;};
+
+function formatCols_(sh, h, fmt, row, count) {
+  h.forEach(function (k, i) {
+    var f = fmt &amp;&amp; FORMATS_[fmt[k]];
+    if (f) sh.getRange(row, i + 1, count, 1).setNumberFormat(f);
+  });
+}
+
+function canEdit_() {
+  try {
+    var me = Session.getActiveUser().getEmail();
+    var ss = book_();
+    if (!me) return true;
+    if (ss.getOwner() &amp;&amp; ss.getOwner().getEmail() === me) return true;
+    return ss.getEditors().some(function (u) { return u.getEmail() === me; });
+  } catch (e) {
+    return true;
+  }
+}
+
+// Column names that changed between versions: [tab, old name, new name].
+var RENAMES_ = [
+  [&#x27;Milk&#x27;, &#x27;Litres&#x27;, &#x27;Milk (kg)&#x27;],
+  [&#x27;Milk sales&#x27;, &#x27;Litres&#x27;, &#x27;Milk (kg)&#x27;],
+  [&#x27;Milk sales&#x27;, &#x27;Rate (Rs per litre)&#x27;, &#x27;Rate (Rs per kg)&#x27;],
+  [&#x27;Milk buyers&#x27;, &#x27;Usual rate (Rs per litre)&#x27;, &#x27;Usual rate (Rs per kg)&#x27;]
+];
+
+function renameColumns_(ss) {
+  RENAMES_.forEach(function (x) {
+    var sh = ss.getSheetByName(x[0]);
+    if (!sh) return;
+    var h = headers_(sh);
+    var from = h.indexOf(x[1]), to = h.indexOf(x[2]);
+    if (from &lt; 0) return;
+    if (to &lt; 0) { sh.getRange(1, from + 1).setValue(x[2]); return; }
+    // Both exist: move old values into empty cells of the new column, then drop the old column.
+    var n = sh.getLastRow() - 1;
+    if (n &gt; 0) {
+      var oldV = sh.getRange(2, from + 1, n, 1).getValues();
+      var newR = sh.getRange(2, to + 1, n, 1), newV = newR.getValues();
+      newR.setValues(newV.map(function (v, i) { return [v[0] === &#x27;&#x27; ? oldV[i][0] : v[0]]; }));
+    }
+    sh.deleteColumn(from + 1);
+  });
+}
+
+/** Read every tab the page asks for. */
+function getAll(tabs) {
+  var ss = book_();
+  try { withLock_(function () { renameColumns_(ss); }); } catch (e) { /* view-only people can&#x27;t rename; the page reads old names too */ }
+  var tz = ss.getSpreadsheetTimeZone();
+  var out = {};
+  tabs.forEach(function (t) {
+    var sh = ss.getSheetByName(t);
+    if (!sh || sh.getLastRow() &lt; 2) { out[t] = []; return; }
+    var v = sh.getDataRange().getValues();
+    var h = v.shift().map(String);
+    out[t] = v.filter(function (r) { return r[0] !== &#x27;&#x27;; }).map(function (r) {
+      var o = {};
+      h.forEach(function (k, i) {
+        var x = r[i];
+        if (x instanceof Date) x = Utilities.formatDate(x, tz, &#x27;yyyy-MM-dd&#x27;);
+        o[k] = x;
+      });
+      return o;
+    });
+  });
+  return { data: out, url: ss.getUrl(), readOnly: !canEdit_() };
+}
+
+function findRow_(sh, col, value) {
+  var last = sh.getLastRow();
+  if (last &lt; 2) return [];
+  var vals = sh.getRange(2, col, last - 1, 1).getValues();
+  var rows = [];
+  for (var i = 0; i &lt; vals.length; i++) if (String(vals[i][0]) === String(value)) rows.push(i + 2);
+  return rows;
+}
+
+function withLock_(fn) {
+  var lock = LockService.getDocumentLock();
+  lock.waitLock(20000);
+  try { return fn(); } finally { lock.releaseLock(); }
+}
+
+/** Add or update one row, matched by its ID. */
+function saveRow(tab, row, fmt) {
+  return withLock_(function () {
+    var sh = sheet_(tab, true);
+    var h = ensureCols_(sh, Object.keys(row));
+    var at = findRow_(sh, 1, row[&#x27;ID&#x27;])[0];
+    var old = at ? sh.getRange(at, 1, 1, h.length).getValues()[0] : [];
+    var r = at || sh.getLastRow() + 1;
+    var vals = h.map(function (k, i) { return k in row ? row[k] : (old[i] === undefined ? &#x27;&#x27; : old[i]); });
+    formatCols_(sh, h, fmt, r, 1);
+    sh.getRange(r, 1, 1, h.length).setValues([vals]);
+    return true;
+  });
+}
+
+function deleteRow(tab, id) {
+  return withLock_(function () {
+    var sh = sheet_(tab, false);
+    if (!sh) return true;
+    findRow_(sh, 1, id).reverse().forEach(function (r) { sh.deleteRow(r); });
+    return true;
+  });
+}
+
+/** Replace all rows that belong to one record (used for milk). */
+function replaceRecord(tab, rec, rows, fmt) {
+  return withLock_(function () {
+    var sh = sheet_(tab, true);
+    var keys = [&#x27;ID&#x27;, &#x27;Record&#x27;];
+    rows.forEach(function (o) { Object.keys(o).forEach(function (k) { if (keys.indexOf(k) &lt; 0) keys.push(k); }); });
+    var h = ensureCols_(sh, keys);
+    findRow_(sh, h.indexOf(&#x27;Record&#x27;) + 1, rec).reverse().forEach(function (r) { sh.deleteRow(r); });
+    if (rows.length) {
+      var start = sh.getLastRow() + 1;
+      formatCols_(sh, h, fmt, start, rows.length);
+      sh.getRange(start, 1, rows.length, h.length).setValues(rows.map(function (o) {
+        return h.map(function (k) { return k in o ? o[k] : &#x27;&#x27;; });
+      }));
+    }
+    return true;
+  });
+}
+
+function deleteRecord(tab, rec) {
+  return withLock_(function () {
+    var sh = sheet_(tab, false);
+    if (!sh) return true;
+    var col = headers_(sh).indexOf(&#x27;Record&#x27;) + 1;
+    if (col) findRow_(sh, col, rec).reverse().forEach(function (r) { sh.deleteRow(r); });
+    return true;
+  });
+}
+</textarea>
+<label for="index"><b>Index.html</b></label><textarea id="index" readonly spellcheck="false">&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+&lt;title&gt;Farm book&lt;/title&gt;
+&lt;link rel=&quot;preconnect&quot; href=&quot;https://fonts.googleapis.com&quot;&gt;
+&lt;link href=&quot;https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Sofia+Sans+Condensed:wght@700;800&amp;display=swap&quot; rel=&quot;stylesheet&quot;&gt;
+&lt;style&gt;
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1511);--ink:light-dark(#141a15,#ecf1ea);--mute:light-dark(#5b665d,#a3ada4);
+--line:light-dark(#e3e7e1,#263029);--soft:light-dark(#f3f6f1,#18201a);
+--green:#1d4a2c;--green2:light-dark(#2d6b41,#6fbf86);--wheat:#f2c230;--red:light-dark(#b3261e,#ff8a80);--pos:light-dark(#1f7a3d,#7fd497)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 &quot;Instrument Sans&quot;,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:&quot;Sofia Sans Condensed&quot;,&quot;Arial Narrow&quot;,sans-serif;font-weight:800;line-height:1.05;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,4vw)}
+header.top{background:var(--green);color:#fff}
+header.top .wrap{display:flex;align-items:center;gap:16px;padding-block:18px 10px;flex-wrap:wrap}
+header.top h1{font-size:clamp(32px,5vw,46px);flex:1}
+header.top svg{width:150px;height:56px;flex:none}
+nav{background:var(--green);position:sticky;top:0;z-index:5;border-bottom:3px solid var(--wheat)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto;padding-block:6px}
+nav a{flex:none;color:#dfe9e1;text-decoration:none;padding:10px 14px;border-radius:8px;font-weight:600;min-height:44px;display:flex;align-items:center}
+nav a[aria-current]{background:var(--wheat);color:#1b1b12}
+nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--wheat);outline-offset:2px}
+button,.btn{font:inherit;font-weight:600;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}
+button.pri{background:var(--green2);border-color:transparent;color:#fff}
+:root:not([data-theme=light]) button.pri{color:light-dark(#fff,#0f1511)}
+button.ghost{background:none;border-color:transparent;padding:6px 10px;min-height:40px;color:var(--mute)}
+button.ghost:hover{color:var(--ink);background:var(--soft)}
+a.btn{display:inline-flex;align-items:center;text-decoration:none}
+button.dl2{background:none;color:#fff;border-color:#ffffff66}
+.dl[hidden]{display:none}
+button.dl,a.dl{background:var(--wheat);color:#1b1b12;border-color:transparent}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid light-dark(#c9d0c6,#3a453c);border-radius:8px;padding:10px 12px;min-height:44px;width:100%}
+textarea{min-height:80px;resize:vertical}
+label{display:block;font-size:14px;font-weight:600;color:var(--mute)}
+label&gt;input,label&gt;select,label&gt;textarea{margin-top:4px}
+main{padding-block:24px 64px}
+section.page{display:none}section.page.on{display:block}
+.bar{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin-bottom:20px}
+.bar h2{font-size:clamp(32px,4.4vw,44px);flex:1 1 220px}
+.bar label{flex:0 1 200px}
+.blk{margin-top:28px}
+.blk&gt;.hd{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.blk&gt;.hd h3{font-size:26px}
+.blk&gt;.hd .sum{color:var(--mute);flex:1}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:start;font-size:13px;font-weight:600;color:var(--mute);border-bottom:2px solid var(--line);padding:8px 10px;white-space:nowrap}
+td{border-bottom:1px solid var(--line);padding:8px 10px;vertical-align:top}
+td.n,th.n{text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.act{white-space:nowrap;width:1%;text-align:end;padding-block:2px}
+td.note{color:var(--mute);max-width:280px}
+tr.done td{color:var(--mute);text-decoration:line-through}
+.neg{color:var(--red)}.pos{color:var(--pos)}
+.ptabs{display:flex;gap:8px;padding-bottom:6px}
+.ptabs button{flex:none;display:flex;flex-direction:column;align-items:flex-start;gap:0;text-align:start;padding:8px 16px;line-height:1.3}
+.ptabs button span{font-size:13px;font-weight:500;color:var(--mute)}
+.ptabs button[aria-selected=true]{background:var(--green2);color:#fff;border-color:transparent}
+.ptabs button[aria-selected=true] span{color:#e6f2e9}
+.ptabs button.fin b{font-weight:500}
+.ptabs .new{border-style:dashed;justify-content:center}
+.phead{display:flex;gap:20px;justify-content:space-between;align-items:flex-end;flex-wrap:wrap}
+.ptot{text-align:end}
+.pbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.sal{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:16px}
+.tag{display:inline-block;font-size:13px;padding:1px 8px;border-radius:99px;background:var(--soft);border:1px solid var(--line);white-space:nowrap}
+.empty{padding:22px;border:1px dashed var(--line);border-radius:10px;color:var(--mute);text-align:center}
+.banner{background:var(--wheat);color:#1b1b12;padding:10px 16px;border-radius:8px;margin-bottom:16px;font-weight:500}
+.banner:empty{display:none}
+/* dashboard */
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:start}
+.big{font-family:&quot;Sofia Sans Condensed&quot;,&quot;Arial Narrow&quot;,sans-serif;font-weight:800;font-size:clamp(48px,8vw,88px);line-height:1}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;margin-top:22px}
+.card{background:var(--soft);border-radius:12px;padding:16px 18px}
+.card h3{font-size:24px;margin-bottom:8px}
+.card dl{margin:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}
+.card dt{color:var(--mute)}.card dd{margin:0;text-align:end;font-variant-numeric:tabular-nums;font-weight:600}
+.card .tot{border-top:2px solid var(--line);padding-top:6px;font-size:18px}
+.chart .row{display:grid;grid-template-columns:70px minmax(0,1fr);gap:10px;align-items:center;margin-bottom:10px}
+.chart .m{font-size:14px;color:var(--mute)}
+.chart .tr{position:relative;height:14px;margin:3px 0}
+.chart .tr i{position:absolute;top:0;bottom:0;border-radius:3px}
+.chart .ax{position:absolute;top:-4px;bottom:-4px;width:1px;background:var(--line)}
+.chart .lb{font-size:13px;color:var(--mute);display:flex;justify-content:space-between;gap:8px}
+.key{display:flex;gap:16px;font-size:14px;color:var(--mute);margin-bottom:12px;flex-wrap:wrap}
+.key b{display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:6px;vertical-align:-1px}
+.list{list-style:none;padding:0;margin:0}
+.list li{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.list li .d{flex:none;width:92px;font-size:14px;color:var(--mute)}
+.list li .late{color:var(--red);font-weight:600}
+/* dialog */
+dialog{border:0;border-radius:14px;padding:0;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--bg);color:var(--ink);box-shadow:0 20px 60px #0006}
+dialog::backdrop{background:#0008}
+dialog form{padding:20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+dialog h3{font-size:28px;grid-column:1/-1}
+dialog .full{grid-column:1/-1}
+dialog .btns{grid-column:1/-1;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:8px}
+dialog h4{font-size:16px}
+.chk{display:flex;gap:10px;align-items:center;font-size:16px;color:var(--ink)}
+.chk input{width:22px;height:22px;min-height:0;margin:0}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 8px 8px 18px;border-radius:10px;display:none;gap:12px;align-items:center;z-index:20;max-width:calc(100vw - 24px)}
+#toast.on{display:flex}
+#toast button{background:var(--wheat);color:#1b1b12;border:0}
+.note-sm{font-size:14px;color:var(--mute)}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}header.top svg{display:none}}
+@media(max-width:600px){header.top h1{flex-basis:100%}header.top .btn,header.top button{flex:1}}
+@media(max-width:600px){dialog form{grid-template-columns:minmax(0,1fr)}
+table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em;text-align:start;max-width:none}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;white-space:normal;color:var(--mute);font-size:13px}.stack td:empty{display:none}.stack td.act{padding-inline-start:0;text-align:start}.stack td.act::before{display:none}}
+body.ro [data-add],body.ro [data-edit],body.ro [data-del]{display:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+&lt;/style&gt;
+&lt;script&gt;new MutationObserver(()=&gt;{for(const c of document.querySelectorAll(&#x27;.stack td:not([data-l])&#x27;)){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest(&#x27;table&#x27;).rows[0].cells[i]?.textContent||&#x27;&#x27;}}).observe(document,{childList:true,subtree:true})&lt;/script&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;header class=&quot;top&quot;&gt;&lt;div class=&quot;wrap&quot;&gt;
+&lt;h1&gt;Farm book&lt;/h1&gt;
+&lt;svg viewBox=&quot;0 0 150 56&quot; aria-hidden=&quot;true&quot;&gt;
+&lt;path d=&quot;M0 50 Q75 36 150 50 V56 H0Z&quot; fill=&quot;#2d6b41&quot;/&gt;
+&lt;g stroke=&quot;#f2c230&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot;&gt;&lt;path d=&quot;M100 46v-16M108 46v-18M116 46v-15M124 46v-19M132 46v-16M140 46v-18&quot;/&gt;&lt;/g&gt;
+&lt;g fill=&quot;#f2c230&quot;&gt;&lt;ellipse cx=&quot;100&quot; cy=&quot;29&quot; rx=&quot;2.4&quot; ry=&quot;5&quot;/&gt;&lt;ellipse cx=&quot;108&quot; cy=&quot;27&quot; rx=&quot;2.4&quot; ry=&quot;5&quot;/&gt;&lt;ellipse cx=&quot;116&quot; cy=&quot;30&quot; rx=&quot;2.4&quot; ry=&quot;5&quot;/&gt;&lt;ellipse cx=&quot;124&quot; cy=&quot;26&quot; rx=&quot;2.4&quot; ry=&quot;5&quot;/&gt;&lt;ellipse cx=&quot;132&quot; cy=&quot;29&quot; rx=&quot;2.4&quot; ry=&quot;5&quot;/&gt;&lt;ellipse cx=&quot;140&quot; cy=&quot;27&quot; rx=&quot;2.4&quot; ry=&quot;5&quot;/&gt;&lt;/g&gt;
+&lt;g fill=&quot;#fff&quot;&gt;&lt;path d=&quot;M14 22 Q16 16 26 17 H58 Q66 17 68 24 L70 34 Q70 38 66 38 H62 V48 H57 V39 H28 V48 H23 V38 Q16 36 14 30Z&quot;/&gt;&lt;path d=&quot;M66 20 Q74 14 80 18 L84 24 Q84 30 78 30 L72 30Z&quot;/&gt;&lt;/g&gt;
+&lt;g fill=&quot;#141a15&quot;&gt;&lt;path d=&quot;M32 20 q8 -2 10 6 q-2 6 -10 4z&quot;/&gt;&lt;path d=&quot;M50 26 q6 -3 8 4 q-4 5 -8 2z&quot;/&gt;&lt;circle cx=&quot;78&quot; cy=&quot;22&quot; r=&quot;1.4&quot;/&gt;&lt;/g&gt;
+&lt;path d=&quot;M75 15 l-2 -5 M80 16 l3 -4&quot; stroke=&quot;#fff&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot;/&gt;
+&lt;/svg&gt;
+&lt;button id=&quot;refresh&quot; type=&quot;button&quot; class=&quot;dl2&quot;&gt;Refresh&lt;/button&gt;&lt;a class=&quot;btn dl&quot; id=&quot;sheet&quot; href=&quot;#&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot; hidden&gt;Open Google Sheet&lt;/a&gt;
+&lt;/div&gt;&lt;/header&gt;
+&lt;nav aria-label=&quot;Pages&quot;&gt;&lt;div class=&quot;wrap&quot; id=&quot;nav&quot;&gt;
+&lt;a href=&quot;#dashboard&quot;&gt;Dashboard&lt;/a&gt;&lt;a href=&quot;#cattle&quot;&gt;Cattle&lt;/a&gt;&lt;a href=&quot;#milk-feed&quot;&gt;Milk &amp;amp; feed&lt;/a&gt;&lt;a href=&quot;#land-crops&quot;&gt;Land &amp;amp; crops&lt;/a&gt;&lt;a href=&quot;#workers&quot;&gt;Workers&lt;/a&gt;&lt;a href=&quot;#cash-flow&quot;&gt;Cash flow&lt;/a&gt;&lt;a href=&quot;#projects&quot;&gt;Projects&lt;/a&gt;&lt;a href=&quot;#salary&quot;&gt;My salary&lt;/a&gt;&lt;a href=&quot;#reminders&quot;&gt;Reminders&lt;/a&gt;
+&lt;/div&gt;&lt;/nav&gt;
+
+&lt;main class=&quot;wrap&quot;&gt;
+&lt;div class=&quot;banner&quot; id=&quot;banner&quot; role=&quot;status&quot;&gt;&lt;/div&gt;
+
+&lt;section class=&quot;page&quot; id=&quot;p-dashboard&quot;&gt;
+&lt;div class=&quot;bar&quot;&gt;&lt;h2 id=&quot;dtitle&quot;&gt;This month&lt;/h2&gt;&lt;label&gt;Month&lt;select id=&quot;dmonth&quot;&gt;&lt;/select&gt;&lt;/label&gt;&lt;/div&gt;
+&lt;div id=&quot;dash&quot;&gt;&lt;/div&gt;
+&lt;/section&gt;
+
+&lt;section class=&quot;page&quot; id=&quot;p-cattle&quot;&gt;
+&lt;div class=&quot;bar&quot;&gt;&lt;h2&gt;Cattle&lt;/h2&gt;&lt;label&gt;Search&lt;input id=&quot;q-cattle&quot; type=&quot;search&quot; placeholder=&quot;Tag, name, breed&quot;&gt;&lt;/label&gt;&lt;/div&gt;
+&lt;div id=&quot;o-cattle&quot;&gt;&lt;/div&gt;
+&lt;/section&gt;
+
+&lt;section class=&quot;page&quot; id=&quot;p-milk-feed&quot;&gt;
+&lt;div class=&quot;bar&quot;&gt;&lt;h2&gt;Milk &amp;amp; feed&lt;/h2&gt;&lt;label&gt;Month&lt;select id=&quot;m-milk-feed&quot; class=&quot;msel&quot;&gt;&lt;/select&gt;&lt;/label&gt;&lt;label&gt;Search&lt;input id=&quot;q-milk-feed&quot; type=&quot;search&quot; placeholder=&quot;Animal, feed, buyer&quot;&gt;&lt;/label&gt;&lt;/div&gt;
+&lt;div id=&quot;o-milk-feed&quot;&gt;&lt;/div&gt;
+&lt;/section&gt;
+
+&lt;section class=&quot;page&quot; id=&quot;p-land-crops&quot;&gt;
+&lt;div class=&quot;bar&quot;&gt;&lt;h2&gt;Land &amp;amp; crops&lt;/h2&gt;&lt;label&gt;Month (for money)&lt;select id=&quot;m-land-crops&quot; class=&quot;msel&quot;&gt;&lt;/select&gt;&lt;/label&gt;&lt;label&gt;Search&lt;input id=&quot;q-land-crops&quot; type=&quot;search&quot; placeholder=&quot;Plot, crop, owner&quot;&gt;&lt;/label&gt;&lt;/div&gt;
+&lt;div id=&quot;o-land-crops&quot;&gt;&lt;/div&gt;
+&lt;/section&gt;
+
+&lt;section class=&quot;page&quot; id=&quot;p-workers&quot;&gt;
+&lt;div class=&quot;bar&quot;&gt;&lt;h2&gt;Workers&lt;/h2&gt;&lt;label&gt;Month&lt;select id=&quot;m-workers&quot; class=&quot;msel&quot;&gt;&lt;/select&gt;&lt;/label&gt;&lt;label&gt;Search&lt;input id=&quot;q-workers&quot; type=&quot;search&quot; placeholder=&quot;Name, job&quot;&gt;&lt;/label&gt;&lt;/div&gt;
+&lt;div id=&quot;o-workers&quot;&gt;&lt;/div&gt;
+&lt;/section&gt;
+
+&lt;section class=&quot;page&quot; id=&quot;p-cash-flow&quot;&gt;
+&lt;div class=&quot;bar&quot;&gt;&lt;h2&gt;Cash flow&lt;/h2&gt;&lt;label&gt;Entries month&lt;select id=&quot;m-cash-flow&quot; class=&quot;msel&quot;&gt;&lt;/select&gt;&lt;/label&gt;&lt;label&gt;Search&lt;input id=&quot;q-cash-flow&quot; type=&quot;search&quot; placeholder=&quot;Person&quot;&gt;&lt;/label&gt;&lt;/div&gt;
+&lt;div id=&quot;o-cash-flow&quot;&gt;&lt;/div&gt;
+&lt;/section&gt;
+
+&lt;section class=&quot;page&quot; id=&quot;p-projects&quot;&gt;
+&lt;div class=&quot;bar&quot;&gt;&lt;h2&gt;Projects&lt;/h2&gt;&lt;label&gt;Search&lt;input id=&quot;q-projects&quot; type=&quot;search&quot; placeholder=&quot;Item, paid to, comment&quot;&gt;&lt;/label&gt;&lt;/div&gt;
+&lt;div id=&quot;o-projects&quot;&gt;&lt;/div&gt;
+&lt;/section&gt;
+
+&lt;section class=&quot;page&quot; id=&quot;p-salary&quot;&gt;
+&lt;div class=&quot;bar&quot;&gt;&lt;h2&gt;My salary&lt;/h2&gt;&lt;label&gt;Month&lt;select id=&quot;m-salary&quot; class=&quot;msel&quot;&gt;&lt;/select&gt;&lt;/label&gt;&lt;label&gt;Search&lt;input id=&quot;q-salary&quot; type=&quot;search&quot; placeholder=&quot;Spent on, note&quot;&gt;&lt;/label&gt;&lt;/div&gt;
+&lt;div id=&quot;o-salary&quot;&gt;&lt;/div&gt;
+&lt;/section&gt;
+
+&lt;section class=&quot;page&quot; id=&quot;p-reminders&quot;&gt;
+&lt;div class=&quot;bar&quot;&gt;&lt;h2&gt;Reminders &amp;amp; notes&lt;/h2&gt;&lt;label&gt;Search&lt;input id=&quot;q-reminders&quot; type=&quot;search&quot; placeholder=&quot;Title, details&quot;&gt;&lt;/label&gt;&lt;/div&gt;
+&lt;div id=&quot;o-reminders&quot;&gt;&lt;/div&gt;
+&lt;/section&gt;
+&lt;/main&gt;
+
+&lt;footer class=&quot;wrap note-sm&quot; style=&quot;padding-block:0 28px&quot;&gt;Farm book · version &lt;span id=&quot;ver&quot;&gt;2026-12-25&lt;/span&gt;&lt;/footer&gt;
+
+&lt;dialog id=&quot;dlg&quot;&gt;&lt;form id=&quot;frm&quot; novalidate&gt;&lt;/form&gt;&lt;/dialog&gt;
+&lt;dialog id=&quot;ask&quot;&gt;&lt;form id=&quot;askf&quot;&gt;&lt;h3&gt;Delete this entry?&lt;/h3&gt;&lt;p class=&quot;full&quot; id=&quot;askt&quot;&gt;&lt;/p&gt;&lt;div class=&quot;btns&quot;&gt;&lt;button type=&quot;button&quot; id=&quot;askno&quot;&gt;Keep&lt;/button&gt;&lt;button type=&quot;submit&quot; class=&quot;pri&quot; id=&quot;askyes&quot;&gt;Delete&lt;/button&gt;&lt;/div&gt;&lt;/form&gt;&lt;/dialog&gt;
+&lt;div id=&quot;toast&quot; role=&quot;status&quot;&gt;&lt;span id=&quot;toastt&quot;&gt;&lt;/span&gt;&lt;button type=&quot;button&quot; id=&quot;undo&quot;&gt;Undo&lt;/button&gt;&lt;/div&gt;
+
+&lt;script&gt;
+{
+const $=i=&gt;document.getElementById(i);
+const esc=v=&gt;String(v??&#x27;&#x27;).replace(/[&amp;&lt;&gt;&quot;&#x27;]/g,c=&gt;({&#x27;&amp;&#x27;:&#x27;&amp;amp;&#x27;,&#x27;&lt;&#x27;:&#x27;&amp;lt;&#x27;,&#x27;&gt;&#x27;:&#x27;&amp;gt;&#x27;,&#x27;&quot;&#x27;:&#x27;&amp;quot;&#x27;,&quot;&#x27;&quot;:&#x27;&amp;#39;&#x27;}[c]));
+const pad=n=&gt;String(n).padStart(2,&#x27;0&#x27;);
+const today=()=&gt;{const d=new Date();return d.getFullYear()+&#x27;-&#x27;+pad(d.getMonth()+1)+&#x27;-&#x27;+pad(d.getDate())};
+const ymNow=()=&gt;today().slice(0,7);
+const MN=[&#x27;Jan&#x27;,&#x27;Feb&#x27;,&#x27;Mar&#x27;,&#x27;Apr&#x27;,&#x27;May&#x27;,&#x27;Jun&#x27;,&#x27;Jul&#x27;,&#x27;Aug&#x27;,&#x27;Sep&#x27;,&#x27;Oct&#x27;,&#x27;Nov&#x27;,&#x27;Dec&#x27;];
+const MFULL=[&#x27;January&#x27;,&#x27;February&#x27;,&#x27;March&#x27;,&#x27;April&#x27;,&#x27;May&#x27;,&#x27;June&#x27;,&#x27;July&#x27;,&#x27;August&#x27;,&#x27;September&#x27;,&#x27;October&#x27;,&#x27;November&#x27;,&#x27;December&#x27;];
+const fd=s=&gt;{if(!s)return&#x27;&#x27;;const[y,m,d]=s.split(&#x27;-&#x27;);return (d?+d+&#x27; &#x27;:&#x27;&#x27;)+MN[+m-1]+&#x27; &#x27;+y};
+const fym=s=&gt;{const[y,m]=s.split(&#x27;-&#x27;);return MFULL[+m-1]+&#x27; &#x27;+y};
+const num=v=&gt;{const n=parseFloat(v);return isFinite(n)?n:0};
+// Typed numbers: &quot;4,5&quot; and &quot;4.5&quot; both mean four and a half; &quot;30,000&quot; means thirty thousand.
+const parseIn=v=&gt;{let t=String(v??&#x27;&#x27;).trim().replace(/\s/g,&#x27;&#x27;);if(t===&#x27;&#x27;)return &#x27;&#x27;;
+ if(t.includes(&#x27;,&#x27;)&amp;&amp;t.includes(&#x27;.&#x27;))t=t.replace(/,/g,&#x27;&#x27;);
+ else if(/^-?\d{1,3}(,\d{3})+$/.test(t))t=t.replace(/,/g,&#x27;&#x27;);
+ else t=t.replace(&#x27;,&#x27;,&#x27;.&#x27;);
+ return /^-?(\d+\.?\d*|\.\d+)$/.test(t)?parseFloat(t):NaN};
+const rs=v=&gt;{const n=Math.round(num(v));return (n&lt;0?&#x27;−&#x27;:&#x27;&#x27;)+&#x27;Rs &#x27;+Math.abs(n).toLocaleString(&#x27;en-PK&#x27;)};
+const qty=v=&gt;v===&#x27;&#x27;||v==null?&#x27;&#x27;:num(v).toLocaleString(&#x27;en-PK&#x27;,{maximumFractionDigits:2});
+const sign=v=&gt;v&lt;0?&#x27;neg&#x27;:v&gt;0?&#x27;pos&#x27;:&#x27;&#x27;;
+const addDays=(s,n)=&gt;{const[y,m,d]=s.split(&#x27;-&#x27;).map(Number);const t=new Date(y,m-1,d+n);return t.getFullYear()+&#x27;-&#x27;+pad(t.getMonth()+1)+&#x27;-&#x27;+pad(t.getDate())};
+const prevYm=(ym,k)=&gt;{let[y,m]=ym.split(&#x27;-&#x27;).map(Number);m-=k;while(m&lt;1){m+=12;y--}return y+&#x27;-&#x27;+pad(m)};
+
+/* ---------- data model ---------- */
+const LEDGER=[{v:&#x27;give&#x27;,l:&#x27;They owe me (I gave / sold on credit)&#x27;},{v:&#x27;take&#x27;,l:&#x27;I owe them (I took / bought on credit)&#x27;},{v:&#x27;recv&#x27;,l:&#x27;Received from them&#x27;},{v:&#x27;paid&#x27;,l:&#x27;Paid to them&#x27;}];
+const T={
+cattle:{name:&#x27;Animal&#x27;,fields:[
+ {k:&#x27;name&#x27;,l:&#x27;Name&#x27;,t:&#x27;text&#x27;,req:1},{k:&#x27;tag&#x27;,l:&#x27;Tag / number&#x27;,t:&#x27;text&#x27;},
+ {k:&#x27;kind&#x27;,l:&#x27;Type&#x27;,t:&#x27;sel&#x27;,o:[&#x27;Cow&#x27;,&#x27;Buffalo&#x27;,&#x27;Heifer&#x27;,&#x27;Calf&#x27;,&#x27;Bull&#x27;,&#x27;Goat&#x27;,&#x27;Sheep&#x27;,&#x27;Other&#x27;]},{k:&#x27;breed&#x27;,l:&#x27;Breed&#x27;,t:&#x27;text&#x27;},
+ {k:&#x27;status&#x27;,l:&#x27;Status&#x27;,t:&#x27;sel&#x27;,o:[&#x27;Milking&#x27;,&#x27;Dry&#x27;,&#x27;Pregnant&#x27;,&#x27;Growing&#x27;,&#x27;Sold&#x27;,&#x27;Died&#x27;]},{k:&#x27;dob&#x27;,l:&#x27;Birth date&#x27;,t:&#x27;date&#x27;},
+ {k:&#x27;pdate&#x27;,l:&#x27;Purchase date&#x27;,t:&#x27;date&#x27;},{k:&#x27;price&#x27;,l:&#x27;Purchase price (Rs)&#x27;,t:&#x27;num&#x27;},
+ {k:&#x27;sdate&#x27;,l:&#x27;Sale date&#x27;,t:&#x27;date&#x27;},{k:&#x27;sprice&#x27;,l:&#x27;Sale price (Rs)&#x27;,t:&#x27;num&#x27;},
+ {k:&#x27;note&#x27;,l:&#x27;Health, vaccination and other notes&#x27;,t:&#x27;area&#x27;}]},
+milkday:{name:&#x27;Milk record&#x27;,fields:[
+ {k:&#x27;date&#x27;,l:&#x27;Date&#x27;,t:&#x27;date&#x27;,req:1},{k:&#x27;shift&#x27;,l:&#x27;Time&#x27;,t:&#x27;sel&#x27;,o:[&#x27;Morning&#x27;,&#x27;Evening&#x27;,&#x27;Whole day&#x27;]},
+ {k:&#x27;note&#x27;,l:&#x27;Note&#x27;,t:&#x27;text&#x27;,full:1}]},
+buyers:{name:&#x27;Milk buyer&#x27;,fields:[
+ {k:&#x27;name&#x27;,l:&#x27;Name&#x27;,t:&#x27;text&#x27;,req:1},{k:&#x27;phone&#x27;,l:&#x27;Phone&#x27;,t:&#x27;text&#x27;},
+ {k:&#x27;rate&#x27;,l:&#x27;Usual rate (Rs per kg)&#x27;,old:&#x27;Usual rate (Rs per litre)&#x27;,t:&#x27;num&#x27;},{k:&#x27;note&#x27;,l:&#x27;Note&#x27;,t:&#x27;text&#x27;}]},
+buyerpay:{name:&#x27;Buyer payment&#x27;,fields:[
+ {k:&#x27;date&#x27;,l:&#x27;Date received&#x27;,t:&#x27;date&#x27;,req:1},{k:&#x27;buyer&#x27;,l:&#x27;Buyer&#x27;,t:&#x27;ref&#x27;,ref:&#x27;buyers&#x27;,req:1},
+ {k:&#x27;amount&#x27;,l:&#x27;Amount (Rs)&#x27;,t:&#x27;num&#x27;,req:1},{k:&#x27;period&#x27;,l:&#x27;For (week or month)&#x27;,t:&#x27;text&#x27;},
+ {k:&#x27;note&#x27;,l:&#x27;Note&#x27;,t:&#x27;text&#x27;,full:1}]},
+feed:{name:&#x27;Feed entry&#x27;,fields:[
+ {k:&#x27;date&#x27;,l:&#x27;Date&#x27;,t:&#x27;date&#x27;,req:1},{k:&#x27;item&#x27;,l:&#x27;Feed&#x27;,t:&#x27;sel&#x27;,o:[&#x27;Green fodder&#x27;,&#x27;Wanda / concentrate&#x27;,&#x27;Bhoosa / straw&#x27;,&#x27;Silage&#x27;,&#x27;Khal / oil cake&#x27;,&#x27;Minerals / salt&#x27;,&#x27;Other&#x27;]},
+ {k:&#x27;animal&#x27;,l:&#x27;Fed to&#x27;,t:&#x27;ref&#x27;,ref:&#x27;cattle&#x27;,none:&#x27;Whole herd&#x27;},{k:&#x27;kg&#x27;,l:&#x27;Quantity (kg)&#x27;,t:&#x27;num&#x27;},
+ {k:&#x27;cost&#x27;,l:&#x27;Cost (Rs)&#x27;,t:&#x27;num&#x27;},{k:&#x27;note&#x27;,l:&#x27;Note&#x27;,t:&#x27;text&#x27;}]},
+cexp:{name:&#x27;Cattle expense&#x27;,fields:[
+ {k:&#x27;date&#x27;,l:&#x27;Date&#x27;,t:&#x27;date&#x27;,req:1},{k:&#x27;cat&#x27;,l:&#x27;Category&#x27;,t:&#x27;sel&#x27;,o:[&#x27;Vet / medicine&#x27;,&#x27;Vaccination&#x27;,&#x27;Daily-wage labour&#x27;,&#x27;Breeding / AI&#x27;,&#x27;Electricity&#x27;,&#x27;Water&#x27;,&#x27;Shed / repair&#x27;,&#x27;Equipment&#x27;,&#x27;Transport&#x27;,&#x27;Other&#x27;]},
+ {k:&#x27;animal&#x27;,l:&#x27;Animal&#x27;,t:&#x27;ref&#x27;,ref:&#x27;cattle&#x27;,none:&#x27;Whole herd&#x27;},{k:&#x27;amount&#x27;,l:&#x27;Amount (Rs)&#x27;,t:&#x27;num&#x27;,req:1},
+ {k:&#x27;note&#x27;,l:&#x27;Note&#x27;,t:&#x27;text&#x27;,full:1}]},
+plots:{name:&#x27;Rented plot&#x27;,fields:[
+ {k:&#x27;name&#x27;,l:&#x27;Plot name&#x27;,t:&#x27;text&#x27;,req:1},{k:&#x27;owner&#x27;,l:&#x27;Land owner&#x27;,t:&#x27;text&#x27;},
+ {k:&#x27;place&#x27;,l:&#x27;Location&#x27;,t:&#x27;text&#x27;},{k:&#x27;acres&#x27;,l:&#x27;Acres&#x27;,t:&#x27;num&#x27;},
+ {k:&#x27;rate&#x27;,l:&#x27;Rent per acre per year (Rs)&#x27;,t:&#x27;num&#x27;},{k:&#x27;from&#x27;,l:&#x27;Rent from&#x27;,t:&#x27;date&#x27;},{k:&#x27;to&#x27;,l:&#x27;Rent until&#x27;,t:&#x27;date&#x27;},
+ {k:&#x27;note&#x27;,l:&#x27;Terms and notes&#x27;,t:&#x27;area&#x27;}]},
+crops:{name:&#x27;Crop&#x27;,fields:[
+ {k:&#x27;crop&#x27;,l:&#x27;Crop&#x27;,t:&#x27;sel&#x27;,o:[&#x27;Wheat&#x27;,&#x27;Rice&#x27;,&#x27;Maize&#x27;,&#x27;Cotton&#x27;,&#x27;Sugarcane&#x27;,&#x27;Berseem (fodder)&#x27;,&#x27;Jowar / sorghum (fodder)&#x27;,&#x27;Mustard&#x27;,&#x27;Potato&#x27;,&#x27;Vegetables&#x27;,&#x27;Other&#x27;],req:1},
+ {k:&#x27;plot&#x27;,l:&#x27;Plot&#x27;,t:&#x27;ref&#x27;,ref:&#x27;plots&#x27;,req:1},{k:&#x27;season&#x27;,l:&#x27;Season&#x27;,t:&#x27;sel&#x27;,o:[&#x27;Rabi (winter)&#x27;,&#x27;Kharif (summer)&#x27;,&#x27;Year-round&#x27;]},
+ {k:&#x27;year&#x27;,l:&#x27;Year&#x27;,t:&#x27;num&#x27;},{k:&#x27;acres&#x27;,l:&#x27;Acres sown&#x27;,t:&#x27;num&#x27;},
+ {k:&#x27;status&#x27;,l:&#x27;Status&#x27;,t:&#x27;sel&#x27;,o:[&#x27;Planned&#x27;,&#x27;Sown&#x27;,&#x27;Growing&#x27;,&#x27;Harvested&#x27;]},
+ {k:&#x27;sow&#x27;,l:&#x27;Sowing date&#x27;,t:&#x27;date&#x27;},{k:&#x27;harvest&#x27;,l:&#x27;Harvest date&#x27;,t:&#x27;date&#x27;},{k:&#x27;note&#x27;,l:&#x27;Note&#x27;,t:&#x27;area&#x27;}]},
+cropmoney:{name:&#x27;Land or crop entry&#x27;,fields:[
+ {k:&#x27;date&#x27;,l:&#x27;Date&#x27;,t:&#x27;date&#x27;,req:1},{k:&#x27;kind&#x27;,l:&#x27;Cost or sale&#x27;,t:&#x27;sel&#x27;,o:[&#x27;Cost&#x27;,&#x27;Sale&#x27;]},
+ {k:&#x27;crop&#x27;,l:&#x27;Crop&#x27;,t:&#x27;ref&#x27;,ref:&#x27;crops&#x27;,none:&#x27;No crop (plot only)&#x27;},{k:&#x27;plot&#x27;,l:&#x27;Plot&#x27;,t:&#x27;ref&#x27;,ref:&#x27;plots&#x27;,none:&#x27;From the crop&#x27;},
+ {k:&#x27;cat&#x27;,l:&#x27;Category&#x27;,t:&#x27;sel&#x27;,o:[&#x27;Land rent&#x27;,&#x27;Land preparation / ploughing&#x27;,&#x27;Tubewell / boring&#x27;,&#x27;Boundary / repair&#x27;,&#x27;Seed&#x27;,&#x27;Fertilizer&#x27;,&#x27;Pesticide / spray&#x27;,&#x27;Labour&#x27;,&#x27;Water / tubewell&#x27;,&#x27;Tractor / machinery&#x27;,&#x27;Harvesting / threshing&#x27;,&#x27;Transport&#x27;,&#x27;Crop sale&#x27;,&#x27;Other&#x27;]},
+ {k:&#x27;amount&#x27;,l:&#x27;Amount (Rs)&#x27;,t:&#x27;num&#x27;,req:1},{k:&#x27;qty&#x27;,l:&#x27;Quantity (kg)&#x27;,t:&#x27;num&#x27;},{k:&#x27;party&#x27;,l:&#x27;Paid to / sold to&#x27;,t:&#x27;text&#x27;},
+ {k:&#x27;note&#x27;,l:&#x27;Note&#x27;,t:&#x27;text&#x27;,full:1}]},
+workers:{name:&#x27;Worker&#x27;,fields:[
+ {k:&#x27;name&#x27;,l:&#x27;Name&#x27;,t:&#x27;text&#x27;,req:1},{k:&#x27;job&#x27;,l:&#x27;Job&#x27;,t:&#x27;text&#x27;},
+ {k:&#x27;salary&#x27;,l:&#x27;Monthly salary (Rs)&#x27;,t:&#x27;num&#x27;,req:1},{k:&#x27;on&#x27;,l:&#x27;Works on&#x27;,t:&#x27;sel&#x27;,o:[&#x27;Cattle&#x27;,&#x27;Crops&#x27;,&#x27;Both&#x27;]},
+ {k:&#x27;start&#x27;,l:&#x27;Started on&#x27;,t:&#x27;date&#x27;},{k:&#x27;phone&#x27;,l:&#x27;Phone&#x27;,t:&#x27;text&#x27;},
+ {k:&#x27;status&#x27;,l:&#x27;Status&#x27;,t:&#x27;sel&#x27;,o:[&#x27;Working&#x27;,&#x27;Left&#x27;]},{k:&#x27;note&#x27;,l:&#x27;Note&#x27;,t:&#x27;text&#x27;}]},
+wages:{name:&#x27;Salary payment&#x27;,fields:[
+ {k:&#x27;date&#x27;,l:&#x27;Date paid&#x27;,t:&#x27;date&#x27;,req:1},{k:&#x27;worker&#x27;,l:&#x27;Worker&#x27;,t:&#x27;ref&#x27;,ref:&#x27;workers&#x27;,req:1},
+ {k:&#x27;month&#x27;,l:&#x27;Salary for month&#x27;,t:&#x27;month&#x27;,req:1},{k:&#x27;kind&#x27;,l:&#x27;Type&#x27;,t:&#x27;sel&#x27;,o:[&#x27;Salary&#x27;,&#x27;Advance&#x27;,&#x27;Bonus&#x27;]},
+ {k:&#x27;amount&#x27;,l:&#x27;Amount (Rs)&#x27;,t:&#x27;num&#x27;,req:1},{k:&#x27;note&#x27;,l:&#x27;Note&#x27;,t:&#x27;text&#x27;}]},
+projects:{name:&#x27;Project&#x27;,fields:[
+ {k:&#x27;name&#x27;,l:&#x27;Project name&#x27;,t:&#x27;text&#x27;,req:1,full:1},{k:&#x27;start&#x27;,l:&#x27;Started on&#x27;,t:&#x27;date&#x27;},
+ {k:&#x27;budget&#x27;,l:&#x27;Budget (Rs, optional)&#x27;,t:&#x27;num&#x27;},{k:&#x27;status&#x27;,l:&#x27;Status&#x27;,t:&#x27;sel&#x27;,o:[&#x27;Active&#x27;,&#x27;Finished&#x27;]},
+ {k:&#x27;end&#x27;,l:&#x27;Finished on&#x27;,t:&#x27;date&#x27;},{k:&#x27;note&#x27;,l:&#x27;Note&#x27;,t:&#x27;area&#x27;}]},
+projexp:{name:&#x27;Expense&#x27;,fields:[
+ {k:&#x27;date&#x27;,l:&#x27;Date&#x27;,t:&#x27;date&#x27;,req:1},{k:&#x27;project&#x27;,l:&#x27;Project&#x27;,t:&#x27;ref&#x27;,ref:&#x27;projects&#x27;,req:1},
+ {k:&#x27;item&#x27;,l:&#x27;What (e.g. iron bars, labour)&#x27;,t:&#x27;text&#x27;,req:1,full:1},
+ {k:&#x27;qty&#x27;,l:&#x27;Quantity&#x27;,t:&#x27;num&#x27;},{k:&#x27;unit&#x27;,l:&#x27;Unit&#x27;,t:&#x27;sel&#x27;,o:[&#x27;&#x27;,&#x27;kg&#x27;,&#x27;ton&#x27;,&#x27;bags&#x27;,&#x27;pieces&#x27;,&#x27;feet&#x27;,&#x27;meters&#x27;,&#x27;trolley&#x27;,&#x27;days&#x27;,&#x27;other&#x27;]},
+ {k:&#x27;amount&#x27;,l:&#x27;Amount (Rs)&#x27;,t:&#x27;num&#x27;,req:1},{k:&#x27;paidto&#x27;,l:&#x27;Paid to&#x27;,t:&#x27;text&#x27;},
+ {k:&#x27;note&#x27;,l:&#x27;Comment&#x27;,t:&#x27;area&#x27;}]},
+salin:{name:&#x27;Salary received&#x27;,fields:[
+ {k:&#x27;date&#x27;,l:&#x27;Date received&#x27;,t:&#x27;date&#x27;,req:1},{k:&#x27;from&#x27;,l:&#x27;From (company)&#x27;,t:&#x27;text&#x27;},
+ {k:&#x27;amount&#x27;,l:&#x27;Amount (Rs)&#x27;,t:&#x27;num&#x27;,req:1},{k:&#x27;note&#x27;,l:&#x27;Note&#x27;,t:&#x27;text&#x27;}]},
+salout:{name:&#x27;Salary spending&#x27;,fields:[
+ {k:&#x27;date&#x27;,l:&#x27;Date&#x27;,t:&#x27;date&#x27;,req:1},{k:&#x27;cat&#x27;,l:&#x27;Spent on&#x27;,t:&#x27;sel&#x27;,o:[&#x27;Household / groceries&#x27;,&#x27;Farm&#x27;,&#x27;Family&#x27;,&#x27;Bills (electricity, gas, phone)&#x27;,&#x27;Fuel / transport&#x27;,&#x27;Children / education&#x27;,&#x27;Medical&#x27;,&#x27;Rent&#x27;,&#x27;Loan payment&#x27;,&#x27;Savings&#x27;,&#x27;Gifts / charity&#x27;,&#x27;Other&#x27;]},
+ {k:&#x27;amount&#x27;,l:&#x27;Amount (Rs)&#x27;,t:&#x27;num&#x27;,req:1},{k:&#x27;note&#x27;,l:&#x27;Where / what for&#x27;,t:&#x27;area&#x27;}]},
+ledger:{name:&#x27;Cash entry&#x27;,fields:[
+ {k:&#x27;date&#x27;,l:&#x27;Date&#x27;,t:&#x27;date&#x27;,req:1},{k:&#x27;person&#x27;,l:&#x27;Person&#x27;,t:&#x27;text&#x27;,req:1,list:1},
+ {k:&#x27;type&#x27;,l:&#x27;Type&#x27;,t:&#x27;sel&#x27;,o:LEDGER,full:1},{k:&#x27;amount&#x27;,l:&#x27;Amount (Rs)&#x27;,t:&#x27;num&#x27;,req:1},
+ {k:&#x27;due&#x27;,l:&#x27;Due date&#x27;,t:&#x27;date&#x27;},{k:&#x27;note&#x27;,l:&#x27;What for&#x27;,t:&#x27;text&#x27;,full:1}]},
+notes:{name:&#x27;Reminder&#x27;,fields:[
+ {k:&#x27;title&#x27;,l:&#x27;Title&#x27;,t:&#x27;text&#x27;,req:1,full:1},{k:&#x27;date&#x27;,l:&#x27;Remind on&#x27;,t:&#x27;date&#x27;},
+ {k:&#x27;cat&#x27;,l:&#x27;Kind&#x27;,t:&#x27;sel&#x27;,o:[&#x27;Reminder&#x27;,&#x27;Vaccination&#x27;,&#x27;Rent due&#x27;,&#x27;Harvest&#x27;,&#x27;Payment&#x27;,&#x27;Note&#x27;,&#x27;Other&#x27;]},
+ {k:&#x27;details&#x27;,l:&#x27;Details&#x27;,t:&#x27;area&#x27;},{k:&#x27;done&#x27;,l:&#x27;Done&#x27;,t:&#x27;chk&#x27;}]}
+};
+const KEYS=Object.keys(T);
+const S={};KEYS.forEach(k=&gt;S[k]=[]);
+const byId=(k,id)=&gt;S[k].find(r=&gt;r.id===id);
+const optV=o=&gt;typeof o===&#x27;object&#x27;?o.v:o, optL=o=&gt;typeof o===&#x27;object&#x27;?o.l:o;
+const ledgerShort={give:&#x27;They owe me&#x27;,take:&#x27;I owe them&#x27;,recv:&#x27;Received&#x27;,paid:&#x27;Paid&#x27;};
+const refName=(k,id)=&gt;{const r=byId(k,id);if(!r)return&#x27;&#x27;;
+ if(k===&#x27;cattle&#x27;)return (r.name||&#x27;&#x27;)+(r.tag?&#x27; (&#x27;+r.tag+&#x27;)&#x27;:&#x27;&#x27;);
+ if(k===&#x27;plots&#x27;||k===&#x27;buyers&#x27;||k===&#x27;workers&#x27;)return r.name;
+ if(k===&#x27;crops&#x27;)return r.crop+&#x27; · &#x27;+(refName(&#x27;plots&#x27;,r.plot)||&#x27;?&#x27;)+(r.season?&#x27; · &#x27;+r.season.split(&#x27; &#x27;)[0]:&#x27;&#x27;)+(r.year?&#x27; &#x27;+r.year:&#x27;&#x27;);return&#x27;&#x27;};
+const show=(k,f,r)=&gt;{const v=r[f.k];if(f.t===&#x27;ref&#x27;)return v?refName(f.ref,v):(f.none||&#x27;&#x27;);if(f.t===&#x27;date&#x27;)return fd(v);if(f.t===&#x27;month&#x27;)return v?fym(v):&#x27;&#x27;;if(f.t===&#x27;chk&#x27;)return v?&#x27;Yes&#x27;:&#x27;No&#x27;;
+ if(f.t===&#x27;sel&#x27;&amp;&amp;typeof f.o[0]===&#x27;object&#x27;){const o=f.o.find(o=&gt;o.v===v);return o?o.l:&#x27;&#x27;}return v??&#x27;&#x27;};
+
+/* ---------- calculations ---------- */
+const inM=(d,ym)=&gt;ym===&#x27;all&#x27;||(d||&#x27;&#x27;).startsWith(ym);
+const vals=o=&gt;Object.values(o&amp;&amp;typeof o===&#x27;object&#x27;?o:{});
+const mTotal=r=&gt;vals(r.yields).reduce((a,v)=&gt;a+num(v),0);
+const mSold=r=&gt;vals(r.sales).reduce((a,v)=&gt;a+num(v?.l),0);
+const milkInc=r=&gt;vals(r.sales).reduce((a,v)=&gt;a+num(v?.l)*num(v?.r),0);
+const animalMilk=(id,ym)=&gt;S.milkday.reduce((a,r)=&gt;inM(r.date,ym)?a+num(r.yields?.[id]):a,0);
+const buyerStats=(id,ym)=&gt;{let l=0,v=0,p=0;S.milkday.forEach(r=&gt;{const x=r.sales?.[id];if(x&amp;&amp;inM(r.date,ym)){l+=num(x.l);v+=num(x.l)*num(x.r)}});
+ S.buyerpay.forEach(r=&gt;{if(r.buyer===id&amp;&amp;inM(r.date,ym))p+=num(r.amount)});return{l,v,p,bal:v-p}};
+const buyersOwe=()=&gt;S.buyers.reduce((a,b)=&gt;a+Math.max(0,buyerStats(b.id,&#x27;all&#x27;).bal),0);
+const cropPlot=r=&gt;r.plot||byId(&#x27;crops&#x27;,r.crop)?.plot||&#x27;&#x27;;
+const rentYear=p=&gt;num(p.acres)*num(p.rate);
+const rentYears=p=&gt;{if(!p.from||!p.to)return 1;const[a,b]=[p.from,p.to].map(s=&gt;s.split(&#x27;-&#x27;).map(Number));const m=(b[0]-a[0])*12+(b[1]-a[1])+(b[2]&gt;=a[2]?1:0);return Math.max(1,m)/12};
+const rentTotal=p=&gt;Math.round(rentYear(p)*rentYears(p));
+const wagePaid=(wid,ym)=&gt;S.wages.reduce((a,r)=&gt;r.worker===wid&amp;&amp;r.month===ym?a+num(r.amount):a,0);
+const activeW=()=&gt;S.workers.filter(w=&gt;w.status!==&#x27;Left&#x27;);
+function monthStats(ym){
+ const s={litres:0,sold:0,milkInc:0,feed:0,other:0,buy:0,sale:0,cCost:0,cSale:0,rent:0,wC:0,wK:0};
+ S.milkday.forEach(r=&gt;{if(inM(r.date,ym)){s.litres+=mTotal(r);s.sold+=mSold(r);s.milkInc+=milkInc(r)}});
+ S.wages.forEach(r=&gt;{if(!inM(r.date,ym))return;const on=byId(&#x27;workers&#x27;,r.worker)?.on||&#x27;Both&#x27;,a=num(r.amount);if(on===&#x27;Cattle&#x27;)s.wC+=a;else if(on===&#x27;Crops&#x27;)s.wK+=a;else{s.wC+=a/2;s.wK+=a/2}});
+ S.feed.forEach(r=&gt;{if(inM(r.date,ym))s.feed+=num(r.cost)});
+ S.cexp.forEach(r=&gt;{if(inM(r.date,ym))s.other+=num(r.amount)});
+ S.cattle.forEach(r=&gt;{if(r.pdate&amp;&amp;inM(r.pdate,ym))s.buy+=num(r.price);if(r.sdate&amp;&amp;inM(r.sdate,ym))s.sale+=num(r.sprice)});
+ S.cropmoney.forEach(r=&gt;{if(!inM(r.date,ym))return;if(r.kind===&#x27;Sale&#x27;)s.cSale+=num(r.amount);else{s.cCost+=num(r.amount);if(r.cat===&#x27;Land rent&#x27;)s.rent+=num(r.amount)}});
+ s.cattleNet=s.milkInc+s.sale-s.feed-s.other-s.buy-s.wC;s.cropNet=s.cSale-s.cCost-s.wK;s.net=s.cattleNet+s.cropNet;return s}
+function people(){const P={};
+ S.ledger.forEach(r=&gt;{const n=(r.person||&#x27;&#x27;).trim();if(!n)return;const key=n.toLowerCase();const p=P[key]||(P[key]={name:n,give:0,take:0,recv:0,paid:0,due:&#x27;&#x27;});
+  p[r.type]=(p[r.type]||0)+num(r.amount);if(r.due&amp;&amp;(r.type===&#x27;give&#x27;||r.type===&#x27;take&#x27;)&amp;&amp;(!p.due||r.due&lt;p.due))p.due=r.due});
+ return Object.values(P).map(p=&gt;({...p,owesMe:p.give-p.recv,iOwe:p.take-p.paid,net:(p.give-p.recv)-(p.take-p.paid)})).sort((a,b)=&gt;Math.abs(b.net)-Math.abs(a.net))}
+const cropTotals=id=&gt;{let c=0,s=0;S.cropmoney.forEach(r=&gt;{if(r.crop===id){if(r.kind===&#x27;Sale&#x27;)s+=num(r.amount);else c+=num(r.amount)}});return{c,s,p:s-c}};
+const plotPaid=id=&gt;S.cropmoney.filter(r=&gt;r.kind!==&#x27;Sale&#x27;&amp;&amp;r.cat===&#x27;Land rent&#x27;&amp;&amp;cropPlot(r)===id).reduce((a,r)=&gt;a+num(r.amount),0);
+const plotTotals=id=&gt;{let c=0,s=0;S.cropmoney.forEach(r=&gt;{if(cropPlot(r)===id){if(r.kind===&#x27;Sale&#x27;)s+=num(r.amount);else c+=num(r.amount)}});return{c,s,p:s-c}};
+
+/* ---------- table renderer ---------- */
+const st={page:&#x27;dashboard&#x27;,month:ymNow(),dmonth:ymNow(),proj:&#x27;&#x27;};
+const q=p=&gt;($(&#x27;q-&#x27;+p)?.value||&#x27;&#x27;).trim().toLowerCase();
+function table(k,rows,cols,opt={}){
+ const name=T[k].name;
+ const hd=`&lt;div class=&quot;hd&quot;&gt;&lt;h3&gt;${esc(opt.title)}&lt;/h3&gt;&lt;span class=&quot;sum&quot;&gt;${opt.sum||&#x27;&#x27;}&lt;/span&gt;${opt.noAdd?&#x27;&#x27;:`&lt;button class=&quot;pri&quot; type=&quot;button&quot; data-add=&quot;${k}&quot;${opt.pre?` data-pre=&quot;${esc(JSON.stringify(opt.pre))}&quot;`:&#x27;&#x27;}&gt;Add ${esc(name.toLowerCase())}&lt;/button&gt;`}&lt;/div&gt;`;
+ if(!rows.length)return `&lt;div class=&quot;blk&quot;&gt;${hd}&lt;div class=&quot;empty&quot;&gt;${esc(opt.empty||&#x27;Nothing here yet.&#x27;)}&lt;/div&gt;&lt;/div&gt;`;
+ return `&lt;div class=&quot;blk&quot;&gt;${hd}&lt;div class=&quot;scroll&quot;&gt;&lt;table class=&quot;stack&quot;&gt;&lt;thead&gt;&lt;tr&gt;${cols.map(c=&gt;`&lt;th class=&quot;${c[2]||&#x27;&#x27;}&quot;&gt;${esc(c[0])}&lt;/th&gt;`).join(&#x27;&#x27;)}&lt;th&gt;&lt;span class=&quot;note-sm&quot;&gt;Edit&lt;/span&gt;&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;${
+ rows.map(r=&gt;`&lt;tr class=&quot;${opt.rowCls?opt.rowCls(r):&#x27;&#x27;}&quot;&gt;${cols.map(c=&gt;{const v=c[1](r);return `&lt;td class=&quot;${c[2]||&#x27;&#x27;}${c[3]?&#x27; &#x27;+c[3](r):&#x27;&#x27;}&quot;&gt;${c[4]?v:esc(v)}&lt;/td&gt;`}).join(&#x27;&#x27;)}&lt;td class=&quot;act&quot;&gt;${opt.extra?opt.extra(r):&#x27;&#x27;}&lt;button class=&quot;ghost&quot; type=&quot;button&quot; data-edit=&quot;${k}&quot; data-id=&quot;${esc(r.id)}&quot; aria-label=&quot;Edit&quot;&gt;Edit&lt;/button&gt;&lt;button class=&quot;ghost&quot; type=&quot;button&quot; data-del=&quot;${k}&quot; data-id=&quot;${esc(r.id)}&quot; aria-label=&quot;Delete&quot;&gt;Delete&lt;/button&gt;&lt;/td&gt;&lt;/tr&gt;`).join(&#x27;&#x27;)
+ }&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;&lt;/div&gt;`}
+const match=(r,k,s)=&gt;!s||T[k].fields.some(f=&gt;String(show(k,f,r)).toLowerCase().includes(s));
+const byDate=(a,b)=&gt;(b.date||&#x27;&#x27;).localeCompare(a.date||&#x27;&#x27;)||String(b.at||&#x27;&#x27;).localeCompare(String(a.at||&#x27;&#x27;));
+
+const R={};
+R.cattle=()=&gt;{const s=q(&#x27;cattle&#x27;);const rows=S.cattle.filter(r=&gt;match(r,&#x27;cattle&#x27;,s)).sort((a,b)=&gt;String(a.name).localeCompare(String(b.name),undefined,{numeric:true}));
+ const act=S.cattle.filter(r=&gt;![&#x27;Sold&#x27;,&#x27;Died&#x27;].includes(r.status));const milking=act.filter(r=&gt;r.status===&#x27;Milking&#x27;).length;
+ const ym=ymNow();
+ return table(&#x27;cattle&#x27;,rows,[[&#x27;Name&#x27;,r=&gt;r.name],[&#x27;Tag&#x27;,r=&gt;r.tag],[&#x27;Type&#x27;,r=&gt;r.kind],[&#x27;Breed&#x27;,r=&gt;r.breed],[&#x27;Status&#x27;,r=&gt;`&lt;span class=&quot;tag&quot;&gt;${esc(r.status||&#x27;&#x27;)}&lt;/span&gt;`,&#x27;&#x27;,null,1],
+  [&#x27;Milk this month&#x27;,r=&gt;animalMilk(r.id,ym)?qty(animalMilk(r.id,ym))+&#x27; kg&#x27;:&#x27;&#x27;,&#x27;n&#x27;],[&#x27;Bought for&#x27;,r=&gt;r.price?rs(r.price):&#x27;&#x27;,&#x27;n&#x27;],[&#x27;Sold for&#x27;,r=&gt;r.sprice?rs(r.sprice):&#x27;&#x27;,&#x27;n&#x27;],[&#x27;Notes&#x27;,r=&gt;r.note,&#x27;note&#x27;]],
+  {title:&#x27;Herd&#x27;,sum:`${act.length} on farm · ${milking} milking`,empty:&#x27;Add your first animal: a name, type and status are enough to start.&#x27;})};
+R[&#x27;milk-feed&#x27;]=()=&gt;{const s=q(&#x27;milk-feed&#x27;),m=st.month;
+ const names=r=&gt;vals(r.yields).length?Object.entries(r.yields).filter(([,v])=&gt;num(v)).map(([id,v])=&gt;(byId(&#x27;cattle&#x27;,id)?.name||&#x27;?&#x27;)+&#x27; &#x27;+qty(v)).join(&#x27;, &#x27;):&#x27;&#x27;;
+ const milk=S.milkday.filter(r=&gt;inM(r.date,m)&amp;&amp;(match(r,&#x27;milkday&#x27;,s)||names(r).toLowerCase().includes(s))).sort(byDate);
+ const feed=S.feed.filter(r=&gt;inM(r.date,m)&amp;&amp;match(r,&#x27;feed&#x27;,s)).sort(byDate);
+ const ex=S.cexp.filter(r=&gt;inM(r.date,m)&amp;&amp;match(r,&#x27;cexp&#x27;,s)).sort(byDate);
+ const L=milk.reduce((a,r)=&gt;a+mTotal(r),0),I=milk.reduce((a,r)=&gt;a+milkInc(r),0),F=feed.reduce((a,r)=&gt;a+num(r.cost),0),K=feed.reduce((a,r)=&gt;a+num(r.kg),0),E=ex.reduce((a,r)=&gt;a+num(r.amount),0);
+ // per animal summary
+ const days=new Set(milk.map(r=&gt;r.date)).size||1;
+ const an=S.cattle.map(c=&gt;({c,l:milk.reduce((a,r)=&gt;a+num(r.yields?.[c.id]),0)})).filter(x=&gt;x.l&amp;&amp;(!s||refName(&#x27;cattle&#x27;,x.c.id).toLowerCase().includes(s))).sort((a,b)=&gt;b.l-a.l);
+ const mx=Math.max(1,...an.map(x=&gt;x.l));
+ const per=`&lt;div class=&quot;blk&quot;&gt;&lt;div class=&quot;hd&quot;&gt;&lt;h3&gt;Milk per animal&lt;/h3&gt;&lt;span class=&quot;sum&quot;&gt;${m===&#x27;all&#x27;?&#x27;All time&#x27;:fym(m)}&lt;/span&gt;&lt;/div&gt;${an.length?`&lt;div class=&quot;chart&quot;&gt;${an.map(x=&gt;`&lt;div class=&quot;row&quot; style=&quot;grid-template-columns:minmax(90px,160px) minmax(0,1fr)&quot;&gt;&lt;span&gt;${esc(refName(&#x27;cattle&#x27;,x.c.id))}&lt;/span&gt;&lt;div&gt;&lt;div class=&quot;tr&quot;&gt;&lt;i style=&quot;left:0;width:${x.l/mx*100}%;background:var(--green2)&quot;&gt;&lt;/i&gt;&lt;/div&gt;&lt;div class=&quot;lb&quot;&gt;&lt;span&gt;${esc(qty(x.l))} kg&lt;/span&gt;&lt;span&gt;${esc(qty(x.l/days))} kg a day&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;`).join(&#x27;&#x27;)}&lt;/div&gt;`:&#x27;&lt;div class=&quot;empty&quot;&gt;Milk for each animal shows here once you record milking.&lt;/div&gt;&#x27;}&lt;/div&gt;`;
+ // buyers
+ const bs=S.buyers.filter(b=&gt;!s||b.name.toLowerCase().includes(s)).sort((a,b)=&gt;a.name.localeCompare(b.name));
+ const bm=b=&gt;buyerStats(b.id,m),ba=b=&gt;buyerStats(b.id,&#x27;all&#x27;);
+ const pays=S.buyerpay.filter(r=&gt;inM(r.date,m)&amp;&amp;match(r,&#x27;buyerpay&#x27;,s)).sort(byDate);
+ return table(&#x27;milkday&#x27;,milk,[[&#x27;Date&#x27;,r=&gt;fd(r.date)],[&#x27;Time&#x27;,r=&gt;r.shift],[&#x27;Milk&#x27;,r=&gt;qty(mTotal(r))+&#x27; kg&#x27;,&#x27;n&#x27;],[&#x27;Sold&#x27;,r=&gt;mSold(r)?qty(mSold(r))+&#x27; kg&#x27;:&#x27;&#x27;,&#x27;n&#x27;],[&#x27;Income&#x27;,r=&gt;milkInc(r)?rs(milkInc(r)):&#x27;&#x27;,&#x27;n&#x27;],[&#x27;Animals&#x27;,r=&gt;names(r),&#x27;note&#x27;]],
+  {title:&#x27;Milk&#x27;,sum:`${qty(L)} kg · ${rs(I)} sold`,empty:S.cattle.length?&#x27;No milk recorded for this period.&#x27;:&#x27;Add your animals on the Cattle page first, then record milk here.&#x27;})
+ +per
+ +table(&#x27;buyers&#x27;,bs,[[&#x27;Buyer&#x27;,r=&gt;r.name],[&#x27;Phone&#x27;,r=&gt;r.phone],[&#x27;Rate&#x27;,r=&gt;r.rate?rs(r.rate):&#x27;&#x27;,&#x27;n&#x27;],[&#x27;Milk taken&#x27;,r=&gt;qty(bm(r).l)+&#x27; kg&#x27;,&#x27;n&#x27;],[&#x27;Milk value&#x27;,r=&gt;rs(bm(r).v),&#x27;n&#x27;],[&#x27;Paid&#x27;,r=&gt;rs(bm(r).p),&#x27;n&#x27;],[&#x27;Balance due (all time)&#x27;,r=&gt;ba(r).bal&gt;0?rs(ba(r).bal):ba(r).bal&lt;0?&#x27;Advance &#x27;+rs(-ba(r).bal):&#x27;Settled&#x27;,&#x27;n&#x27;,r=&gt;ba(r).bal&gt;0?&#x27;neg&#x27;:&#x27;&#x27;]],
+  {title:&#x27;Milk buyers&#x27;,sum:`Owe you ${rs(buyersOwe())} in total`,empty:&#x27;Add the people or shops you sell milk to.&#x27;,extra:r=&gt;`&lt;button class=&quot;ghost&quot; type=&quot;button&quot; data-add=&quot;buyerpay&quot; data-pre=&quot;${esc(JSON.stringify({buyer:r.id}))}&quot;&gt;Payment&lt;/button&gt;`})
+ +table(&#x27;buyerpay&#x27;,pays,[[&#x27;Date&#x27;,r=&gt;fd(r.date)],[&#x27;Buyer&#x27;,r=&gt;refName(&#x27;buyers&#x27;,r.buyer)],[&#x27;Amount&#x27;,r=&gt;rs(r.amount),&#x27;n&#x27;],[&#x27;For&#x27;,r=&gt;r.period],[&#x27;Note&#x27;,r=&gt;r.note,&#x27;note&#x27;]],
+  {title:&#x27;Payments from buyers&#x27;,sum:rs(pays.reduce((a,r)=&gt;a+num(r.amount),0)),empty:&#x27;No payments received in this period.&#x27;})
+ +table(&#x27;feed&#x27;,feed,[[&#x27;Date&#x27;,r=&gt;fd(r.date)],[&#x27;Feed&#x27;,r=&gt;r.item],[&#x27;Fed to&#x27;,r=&gt;r.animal?refName(&#x27;cattle&#x27;,r.animal):&#x27;Whole herd&#x27;],[&#x27;Quantity&#x27;,r=&gt;r.kg?qty(r.kg)+&#x27; kg&#x27;:&#x27;&#x27;,&#x27;n&#x27;],[&#x27;Cost&#x27;,r=&gt;r.cost?rs(r.cost):&#x27;&#x27;,&#x27;n&#x27;],[&#x27;Note&#x27;,r=&gt;r.note,&#x27;note&#x27;]],
+  {title:&#x27;Feed&#x27;,sum:`${qty(K)} kg · ${rs(F)}`,empty:&#x27;No feed recorded for this period.&#x27;})
+ +table(&#x27;cexp&#x27;,ex,[[&#x27;Date&#x27;,r=&gt;fd(r.date)],[&#x27;Category&#x27;,r=&gt;r.cat],[&#x27;Animal&#x27;,r=&gt;r.animal?refName(&#x27;cattle&#x27;,r.animal):&#x27;Whole herd&#x27;],[&#x27;Amount&#x27;,r=&gt;rs(r.amount),&#x27;n&#x27;],[&#x27;Note&#x27;,r=&gt;r.note,&#x27;note&#x27;]],
+  {title:&#x27;Other cattle expenses&#x27;,sum:rs(E),empty:&#x27;No vet, medicine or other costs for this period.&#x27;})};
+R[&#x27;land-crops&#x27;]=()=&gt;{const s=q(&#x27;land-crops&#x27;),m=st.month;
+ const plots=S.plots.filter(r=&gt;match(r,&#x27;plots&#x27;,s)).sort((a,b)=&gt;String(a.name).localeCompare(b.name));
+ const crops=S.crops.filter(r=&gt;match(r,&#x27;crops&#x27;,s)||String(refName(&#x27;plots&#x27;,r.plot)).toLowerCase().includes(s)).sort((a,b)=&gt;(b.sow||&#x27;&#x27;).localeCompare(a.sow||&#x27;&#x27;));
+ const mon=S.cropmoney.filter(r=&gt;inM(r.date,m)&amp;&amp;(match(r,&#x27;cropmoney&#x27;,s))).sort(byDate);
+ const acres=S.plots.reduce((a,r)=&gt;a+num(r.acres),0);
+ const C=mon.filter(r=&gt;r.kind!==&#x27;Sale&#x27;).reduce((a,r)=&gt;a+num(r.amount),0),Sa=mon.filter(r=&gt;r.kind===&#x27;Sale&#x27;).reduce((a,r)=&gt;a+num(r.amount),0);
+ const left=r=&gt;rentTotal(r)-plotPaid(r.id);
+ return table(&#x27;plots&#x27;,plots,[[&#x27;Plot&#x27;,r=&gt;r.name],[&#x27;Owner&#x27;,r=&gt;r.owner],[&#x27;Acres&#x27;,r=&gt;qty(r.acres),&#x27;n&#x27;],[&#x27;Rent / acre / year&#x27;,r=&gt;r.rate?rs(r.rate):&#x27;&#x27;,&#x27;n&#x27;],[&#x27;Rent per year&#x27;,r=&gt;rs(rentYear(r)),&#x27;n&#x27;],[&#x27;Rent for period&#x27;,r=&gt;rs(rentTotal(r)),&#x27;n&#x27;],[&#x27;Rent paid&#x27;,r=&gt;rs(plotPaid(r.id)),&#x27;n&#x27;],[&#x27;Rent left&#x27;,r=&gt;rs(left(r)),&#x27;n&#x27;,r=&gt;left(r)&gt;0?&#x27;neg&#x27;:&#x27;&#x27;],[&#x27;Period&#x27;,r=&gt;[r.from,r.to].filter(Boolean).map(x=&gt;MN[+x.slice(5,7)-1]+&#x27; &#x27;+x.slice(2,4)).join(&#x27; – &#x27;)],[&#x27;Profit so far&#x27;,r=&gt;rs(plotTotals(r.id).p),&#x27;n&#x27;,r=&gt;sign(plotTotals(r.id).p)]],
+  {title:&#x27;Rented land&#x27;,sum:`${S.plots.length} plot${S.plots.length===1?&#x27;&#x27;:&#x27;s&#x27;} · ${qty(acres)} acres · rent ${rs(S.plots.reduce((a,p)=&gt;a+rentYear(p),0))} a year`,empty:&#x27;Add a plot you rent: name, owner, acres and rent per acre per year.&#x27;,
+   extra:r=&gt;`&lt;button class=&quot;ghost&quot; type=&quot;button&quot; data-add=&quot;cropmoney&quot; data-pre=&quot;${esc(JSON.stringify({plot:r.id,cat:&#x27;Land rent&#x27;,kind:&#x27;Cost&#x27;,party:r.owner||&#x27;&#x27;}))}&quot;&gt;Pay rent&lt;/button&gt;&lt;button class=&quot;ghost&quot; type=&quot;button&quot; data-add=&quot;cropmoney&quot; data-pre=&quot;${esc(JSON.stringify({plot:r.id,cat:&#x27;Land preparation / ploughing&#x27;,kind:&#x27;Cost&#x27;}))}&quot;&gt;Add cost&lt;/button&gt;`})
+ +table(&#x27;crops&#x27;,crops,[[&#x27;Crop&#x27;,r=&gt;r.crop],[&#x27;Plot&#x27;,r=&gt;refName(&#x27;plots&#x27;,r.plot)],[&#x27;Season&#x27;,r=&gt;[r.season,r.year].filter(Boolean).join(&#x27; &#x27;)],[&#x27;Status&#x27;,r=&gt;`&lt;span class=&quot;tag&quot;&gt;${esc(r.status||&#x27;&#x27;)}&lt;/span&gt;`,&#x27;&#x27;,null,1],[&#x27;Sown&#x27;,r=&gt;fd(r.sow)],[&#x27;Harvest&#x27;,r=&gt;fd(r.harvest)],[&#x27;Costs&#x27;,r=&gt;rs(cropTotals(r.id).c),&#x27;n&#x27;],[&#x27;Sales&#x27;,r=&gt;rs(cropTotals(r.id).s),&#x27;n&#x27;],[&#x27;Profit&#x27;,r=&gt;rs(cropTotals(r.id).p),&#x27;n&#x27;,r=&gt;sign(cropTotals(r.id).p)]],
+  {title:&#x27;Crops&#x27;,sum:&#x27;Costs and sales are all-time totals&#x27;,empty:S.plots.length?&#x27;Add the crop you are growing on a plot.&#x27;:&#x27;Add a plot first, then the crops you grow on it.&#x27;,
+   extra:r=&gt;`&lt;button class=&quot;ghost&quot; type=&quot;button&quot; data-add=&quot;cropmoney&quot; data-pre=&quot;${esc(JSON.stringify({crop:r.id,kind:&#x27;Cost&#x27;,cat:&#x27;Seed&#x27;}))}&quot;&gt;Cost&lt;/button&gt;&lt;button class=&quot;ghost&quot; type=&quot;button&quot; data-add=&quot;cropmoney&quot; data-pre=&quot;${esc(JSON.stringify({crop:r.id,kind:&#x27;Sale&#x27;,cat:&#x27;Crop sale&#x27;}))}&quot;&gt;Sale&lt;/button&gt;`})
+ +table(&#x27;cropmoney&#x27;,mon,[[&#x27;Date&#x27;,r=&gt;fd(r.date)],[&#x27;Type&#x27;,r=&gt;`&lt;span class=&quot;${r.kind===&#x27;Sale&#x27;?&#x27;pos&#x27;:&#x27;neg&#x27;}&quot;&gt;${esc(r.kind||&#x27;Cost&#x27;)}&lt;/span&gt;`,&#x27;&#x27;,null,1],[&#x27;Category&#x27;,r=&gt;r.cat],[&#x27;Crop&#x27;,r=&gt;r.crop?refName(&#x27;crops&#x27;,r.crop):&#x27;&#x27;],[&#x27;Plot&#x27;,r=&gt;refName(&#x27;plots&#x27;,cropPlot(r))],[&#x27;Amount&#x27;,r=&gt;rs(r.amount),&#x27;n&#x27;],[&#x27;Quantity&#x27;,r=&gt;r.qty?qty(r.qty)+&#x27; kg&#x27;:&#x27;&#x27;,&#x27;n&#x27;],[&#x27;Paid to / sold to&#x27;,r=&gt;r.party]],
+  {title:&#x27;Land and crop money&#x27;,sum:`Spent ${rs(C)} · Sales ${rs(Sa)} · &lt;b class=&quot;${sign(Sa-C)}&quot;&gt;${rs(Sa-C)}&lt;/b&gt;`,empty:&#x27;No land or crop costs or sales for this period.&#x27;})};
+R.workers=()=&gt;{const s=q(&#x27;workers&#x27;),m=st.month,cm=m===&#x27;all&#x27;?ymNow():m;
+ const ws=S.workers.filter(r=&gt;match(r,&#x27;workers&#x27;,s)).sort((a,b)=&gt;(a.status===&#x27;Left&#x27;)-(b.status===&#x27;Left&#x27;)||a.name.localeCompare(b.name));
+ const pays=S.wages.filter(r=&gt;inM(r.date,m)&amp;&amp;match(r,&#x27;wages&#x27;,s)).sort(byDate);
+ const bill=activeW().reduce((a,w)=&gt;a+num(w.salary),0),paid=activeW().reduce((a,w)=&gt;a+wagePaid(w.id,cm),0);
+ const due=w=&gt;num(w.salary)-wagePaid(w.id,cm);
+ return table(&#x27;workers&#x27;,ws,[[&#x27;Name&#x27;,r=&gt;r.name],[&#x27;Job&#x27;,r=&gt;r.job],[&#x27;Works on&#x27;,r=&gt;r.on],[&#x27;Salary&#x27;,r=&gt;rs(r.salary),&#x27;n&#x27;],[&#x27;Paid for &#x27;+MN[+cm.slice(5)-1],r=&gt;rs(wagePaid(r.id,cm)),&#x27;n&#x27;],[&#x27;Left to pay&#x27;,r=&gt;r.status===&#x27;Left&#x27;?&#x27;&#x27;:due(r)&gt;0?rs(due(r)):due(r)&lt;0?&#x27;Extra &#x27;+rs(-due(r)):&#x27;Paid&#x27;,&#x27;n&#x27;,r=&gt;due(r)&gt;0&amp;&amp;r.status!==&#x27;Left&#x27;?&#x27;neg&#x27;:&#x27;&#x27;],[&#x27;Phone&#x27;,r=&gt;r.phone],[&#x27;Status&#x27;,r=&gt;`&lt;span class=&quot;tag&quot;&gt;${esc(r.status||&#x27;Working&#x27;)}&lt;/span&gt;`,&#x27;&#x27;,null,1]],
+  {title:&#x27;Workers&#x27;,sum:`${activeW().length} working · salaries ${rs(bill)} a month · ${fym(cm)}: paid ${rs(paid)}, left ${rs(Math.max(0,bill-paid))}`,empty:&#x27;Add your workers with their monthly salary.&#x27;,
+   extra:r=&gt;`&lt;button class=&quot;ghost&quot; type=&quot;button&quot; data-add=&quot;wages&quot; data-pre=&quot;${esc(JSON.stringify({worker:r.id,month:cm,amount:Math.max(0,due(r))||&#x27;&#x27;}))}&quot;&gt;Pay&lt;/button&gt;`})
+ +table(&#x27;wages&#x27;,pays,[[&#x27;Date&#x27;,r=&gt;fd(r.date)],[&#x27;Worker&#x27;,r=&gt;refName(&#x27;workers&#x27;,r.worker)],[&#x27;For&#x27;,r=&gt;r.month?fym(r.month):&#x27;&#x27;],[&#x27;Type&#x27;,r=&gt;r.kind],[&#x27;Amount&#x27;,r=&gt;rs(r.amount),&#x27;n&#x27;],[&#x27;Note&#x27;,r=&gt;r.note,&#x27;note&#x27;]],
+  {title:&#x27;Salary payments&#x27;,sum:rs(pays.reduce((a,r)=&gt;a+num(r.amount),0)),empty:&#x27;No salary paid in this period.&#x27;})};
+R.projects=()=&gt;{const s=q(&#x27;projects&#x27;);
+ const ps=[...S.projects].sort((a,b)=&gt;(a.status===&#x27;Finished&#x27;)-(b.status===&#x27;Finished&#x27;)||String(b.start||&#x27;&#x27;).localeCompare(String(a.start||&#x27;&#x27;))||String(a.name).localeCompare(b.name));
+ if(!ps.length)return `&lt;div class=&quot;blk&quot;&gt;&lt;div class=&quot;empty&quot;&gt;Make a project for any job outside the daily farm work, such as Roofing, a new shed or a boundary wall. Then add each expense as you pay it.&lt;br&gt;&lt;br&gt;&lt;button class=&quot;pri&quot; type=&quot;button&quot; data-add=&quot;projects&quot;&gt;New project&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;`;
+ if(!byId(&#x27;projects&#x27;,st.proj))st.proj=ps[0].id;
+ const p=byId(&#x27;projects&#x27;,st.proj),spent=id=&gt;S.projexp.reduce((a,r)=&gt;r.project===id?a+num(r.amount):a,0);
+ const tabs=`&lt;div class=&quot;ptabs scroll&quot; role=&quot;tablist&quot;&gt;${ps.map(x=&gt;`&lt;button type=&quot;button&quot; role=&quot;tab&quot; data-proj=&quot;${esc(x.id)}&quot; aria-selected=&quot;${x.id===p.id}&quot; class=&quot;${x.status===&#x27;Finished&#x27;?&#x27;fin&#x27;:&#x27;&#x27;}&quot;&gt;&lt;b&gt;${esc(x.name)}&lt;/b&gt;&lt;span&gt;${esc(rs(spent(x.id)))}${x.status===&#x27;Finished&#x27;?&#x27; · finished&#x27;:&#x27;&#x27;}&lt;/span&gt;&lt;/button&gt;`).join(&#x27;&#x27;)}&lt;button type=&quot;button&quot; class=&quot;new&quot; data-add=&quot;projects&quot;&gt;+ New project&lt;/button&gt;&lt;/div&gt;`;
+ const rows=S.projexp.filter(r=&gt;r.project===p.id&amp;&amp;match(r,&#x27;projexp&#x27;,s)).sort(byDate);
+ const tot=spent(p.id),bud=num(p.budget);
+ const head=`&lt;div class=&quot;phead&quot;&gt;&lt;div&gt;&lt;h3 style=&quot;font-size:32px&quot;&gt;${esc(p.name)}&lt;/h3&gt;&lt;p class=&quot;note-sm&quot; style=&quot;margin:4px 0 0&quot;&gt;${esc([p.status||&#x27;Active&#x27;,p.start?&#x27;started &#x27;+fd(p.start):&#x27;&#x27;,p.end?&#x27;finished &#x27;+fd(p.end):&#x27;&#x27;].filter(Boolean).join(&#x27; · &#x27;))}${p.note?&#x27;&lt;br&gt;&#x27;+esc(p.note):&#x27;&#x27;}&lt;/p&gt;&lt;/div&gt;
+  &lt;div class=&quot;ptot&quot;&gt;&lt;span class=&quot;note-sm&quot;&gt;Total spent&lt;/span&gt;&lt;div class=&quot;big&quot; style=&quot;font-size:clamp(36px,6vw,56px)&quot;&gt;${esc(rs(tot))}&lt;/div&gt;${bud?`&lt;span class=&quot;note-sm ${tot&gt;bud?&#x27;neg&#x27;:&#x27;&#x27;}&quot;&gt;Budget ${esc(rs(bud))} · ${tot&gt;bud?&#x27;over by &#x27;+esc(rs(tot-bud)):esc(rs(bud-tot))+&#x27; left&#x27;}&lt;/span&gt;`:&#x27;&#x27;}&lt;/div&gt;&lt;/div&gt;
+  &lt;div class=&quot;pbtns&quot;&gt;&lt;button type=&quot;button&quot; data-edit=&quot;projects&quot; data-id=&quot;${esc(p.id)}&quot;&gt;Edit project&lt;/button&gt;&lt;button type=&quot;button&quot; data-pfin=&quot;${esc(p.id)}&quot;&gt;${p.status===&#x27;Finished&#x27;?&#x27;Reopen project&#x27;:&#x27;Mark finished&#x27;}&lt;/button&gt;&lt;button type=&quot;button&quot; data-del=&quot;projects&quot; data-id=&quot;${esc(p.id)}&quot;&gt;Delete project&lt;/button&gt;&lt;/div&gt;`;
+ return tabs+`&lt;div class=&quot;blk&quot;&gt;${head}&lt;/div&gt;`+table(&#x27;projexp&#x27;,rows,[[&#x27;Date&#x27;,r=&gt;fd(r.date)],[&#x27;What&#x27;,r=&gt;r.item],[&#x27;Quantity&#x27;,r=&gt;r.qty!==&#x27;&#x27;&amp;&amp;r.qty!=null?qty(r.qty)+(r.unit?&#x27; &#x27;+r.unit:&#x27;&#x27;):&#x27;&#x27;,&#x27;n&#x27;],[&#x27;Amount&#x27;,r=&gt;rs(r.amount),&#x27;n&#x27;],[&#x27;Paid to&#x27;,r=&gt;r.paidto],[&#x27;Comment&#x27;,r=&gt;r.note,&#x27;note&#x27;]],
+  {title:&#x27;Expenses&#x27;,sum:`${rows.length} entr${rows.length===1?&#x27;y&#x27;:&#x27;ies&#x27;}`,empty:&#x27;No expenses yet. Add each thing you buy or pay for, one by one.&#x27;,pre:{project:p.id}})};
+R.salary=()=&gt;{const s=q(&#x27;salary&#x27;),m=st.month;
+ const inc=S.salin.filter(r=&gt;inM(r.date,m)&amp;&amp;match(r,&#x27;salin&#x27;,s)).sort(byDate);
+ const out=S.salout.filter(r=&gt;inM(r.date,m)&amp;&amp;match(r,&#x27;salout&#x27;,s)).sort(byDate);
+ const I=inc.reduce((a,r)=&gt;a+num(r.amount),0),O=out.reduce((a,r)=&gt;a+num(r.amount),0);
+ const cats={};out.forEach(r=&gt;{const c=r.cat||&#x27;Other&#x27;;cats[c]=(cats[c]||0)+num(r.amount)});
+ const cl=Object.entries(cats).sort((a,b)=&gt;b[1]-a[1]),mx=Math.max(1,...cl.map(c=&gt;c[1]));
+ const top=`&lt;div class=&quot;blk&quot;&gt;&lt;div class=&quot;sal&quot;&gt;&lt;div&gt;&lt;span class=&quot;note-sm&quot;&gt;Received ${m===&#x27;all&#x27;?&#x27;all time&#x27;:&#x27;in &#x27;+esc(fym(m))}&lt;/span&gt;&lt;div class=&quot;big pos&quot; style=&quot;font-size:clamp(34px,6vw,52px)&quot;&gt;${esc(rs(I))}&lt;/div&gt;&lt;/div&gt;
+  &lt;div&gt;&lt;span class=&quot;note-sm&quot;&gt;Spent&lt;/span&gt;&lt;div class=&quot;big neg&quot; style=&quot;font-size:clamp(34px,6vw,52px)&quot;&gt;${esc(rs(O))}&lt;/div&gt;&lt;/div&gt;
+  &lt;div&gt;&lt;span class=&quot;note-sm&quot;&gt;Left&lt;/span&gt;&lt;div class=&quot;big ${sign(I-O)}&quot; style=&quot;font-size:clamp(34px,6vw,52px)&quot;&gt;${esc(rs(I-O))}&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
+  ${cl.length?`&lt;div class=&quot;chart&quot; style=&quot;margin-top:18px&quot;&gt;${cl.map(([c,v])=&gt;`&lt;div class=&quot;row&quot; style=&quot;grid-template-columns:minmax(90px,170px) minmax(0,1fr)&quot;&gt;&lt;span&gt;${esc(c)}&lt;/span&gt;&lt;div&gt;&lt;div class=&quot;tr&quot;&gt;&lt;i style=&quot;left:0;width:${v/mx*100}%;background:var(--wheat)&quot;&gt;&lt;/i&gt;&lt;/div&gt;&lt;div class=&quot;lb&quot;&gt;&lt;span&gt;${esc(rs(v))}&lt;/span&gt;&lt;span&gt;${I?esc(Math.round(v/I*100))+&#x27;% of salary&#x27;:&#x27;&#x27;}&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;`).join(&#x27;&#x27;)}&lt;/div&gt;`:&#x27;&#x27;}&lt;/div&gt;`;
+ return top+table(&#x27;salout&#x27;,out,[[&#x27;Date&#x27;,r=&gt;fd(r.date)],[&#x27;Spent on&#x27;,r=&gt;r.cat],[&#x27;Amount&#x27;,r=&gt;rs(r.amount),&#x27;n&#x27;],[&#x27;Where / what for&#x27;,r=&gt;r.note,&#x27;note&#x27;]],
+  {title:&#x27;Where it went&#x27;,sum:rs(O),empty:&#x27;Add each thing you spend your salary on.&#x27;})
+ +table(&#x27;salin&#x27;,inc,[[&#x27;Date&#x27;,r=&gt;fd(r.date)],[&#x27;From&#x27;,r=&gt;r.from],[&#x27;Amount&#x27;,r=&gt;rs(r.amount),&#x27;n&#x27;],[&#x27;Note&#x27;,r=&gt;r.note,&#x27;note&#x27;]],
+  {title:&#x27;Salary received&#x27;,sum:rs(I),empty:&#x27;Add your salary when it comes in.&#x27;})};
+R[&#x27;cash-flow&#x27;]=()=&gt;{const s=q(&#x27;cash-flow&#x27;),m=st.month;const P=people().filter(p=&gt;!s||p.name.toLowerCase().includes(s));
+ const toR=people().reduce((a,p)=&gt;a+Math.max(0,p.net),0),toP=people().reduce((a,p)=&gt;a+Math.max(0,-p.net),0);
+ const rows=S.ledger.filter(r=&gt;inM(r.date,m)&amp;&amp;match(r,&#x27;ledger&#x27;,s)).sort(byDate);
+ const bo=buyersOwe();const ptab=P.length?`&lt;div class=&quot;blk&quot;&gt;&lt;div class=&quot;hd&quot;&gt;&lt;h3&gt;People&lt;/h3&gt;&lt;span class=&quot;sum&quot;&gt;I will receive &lt;b class=&quot;pos&quot;&gt;${rs(toR)}&lt;/b&gt; · I have to pay &lt;b class=&quot;neg&quot;&gt;${rs(toP)}&lt;/b&gt;${bo?` · Milk buyers owe &lt;b class=&quot;pos&quot;&gt;${rs(bo)}&lt;/b&gt; (see Milk &amp;amp; feed)`:&#x27;&#x27;}&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;scroll&quot;&gt;&lt;table class=&quot;stack&quot;&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Person&lt;/th&gt;&lt;th class=&quot;n&quot;&gt;They owe me&lt;/th&gt;&lt;th class=&quot;n&quot;&gt;I owe them&lt;/th&gt;&lt;th class=&quot;n&quot;&gt;Balance&lt;/th&gt;&lt;th&gt;Earliest due&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;${
+  P.map(p=&gt;`&lt;tr&gt;&lt;td&gt;${esc(p.name)}&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;${p.owesMe?rs(p.owesMe):&#x27;&#x27;}&lt;/td&gt;&lt;td class=&quot;n&quot;&gt;${p.iOwe?rs(p.iOwe):&#x27;&#x27;}&lt;/td&gt;&lt;td class=&quot;n ${sign(p.net)}&quot;&gt;${p.net&gt;0?&#x27;Receive &#x27;+rs(p.net):p.net&lt;0?&#x27;Pay &#x27;+rs(-p.net):&#x27;Settled&#x27;}&lt;/td&gt;&lt;td class=&quot;${p.due&amp;&amp;p.due&lt;today()&amp;&amp;p.net?&#x27;neg&#x27;:&#x27;&#x27;}&quot;&gt;${p.net?esc(fd(p.due)):&#x27;&#x27;}&lt;/td&gt;&lt;/tr&gt;`).join(&#x27;&#x27;)}&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;&lt;/div&gt;`:&#x27;&#x27;;
+ return `&lt;div class=&quot;blk&quot;&gt;&lt;p class=&quot;note-sm&quot; style=&quot;margin:0&quot;&gt;Record each time money is lent, borrowed, received or paid back. Balances per person add up automatically.&lt;/p&gt;&lt;/div&gt;`+ptab
+ +table(&#x27;ledger&#x27;,rows,[[&#x27;Date&#x27;,r=&gt;fd(r.date)],[&#x27;Person&#x27;,r=&gt;r.person],[&#x27;Type&#x27;,r=&gt;`&lt;span class=&quot;${r.type===&#x27;give&#x27;||r.type===&#x27;recv&#x27;?&#x27;pos&#x27;:&#x27;neg&#x27;}&quot;&gt;${esc(ledgerShort[r.type]||&#x27;&#x27;)}&lt;/span&gt;`,&#x27;&#x27;,null,1],[&#x27;Amount&#x27;,r=&gt;rs(r.amount),&#x27;n&#x27;],[&#x27;Due&#x27;,r=&gt;fd(r.due)],[&#x27;What for&#x27;,r=&gt;r.note,&#x27;note&#x27;]],
+  {title:&#x27;Entries&#x27;,sum:&#x27;&#x27;,empty:&#x27;No cash entries for this period.&#x27;})};
+R.reminders=()=&gt;{const s=q(&#x27;reminders&#x27;);const rows=S.notes.filter(r=&gt;match(r,&#x27;notes&#x27;,s)).sort((a,b)=&gt;(!!a.done-!!b.done)||(a.date||&#x27;9999&#x27;).localeCompare(b.date||&#x27;9999&#x27;));
+ const open=S.notes.filter(r=&gt;!r.done).length;
+ return table(&#x27;notes&#x27;,rows,[[&#x27;&#x27;,r=&gt;`&lt;input type=&quot;checkbox&quot; class=&quot;tick&quot; data-id=&quot;${esc(r.id)}&quot; aria-label=&quot;Done&quot; ${r.done?&#x27;checked&#x27;:&#x27;&#x27;} style=&quot;width:22px;height:22px;min-height:0&quot;&gt;`,&#x27;&#x27;,null,1],[&#x27;Date&#x27;,r=&gt;fd(r.date),&#x27;&#x27;,r=&gt;!r.done&amp;&amp;r.date&amp;&amp;r.date&lt;today()?&#x27;neg&#x27;:&#x27;&#x27;],[&#x27;Title&#x27;,r=&gt;r.title],[&#x27;Kind&#x27;,r=&gt;r.cat],[&#x27;Details&#x27;,r=&gt;r.details,&#x27;note&#x27;]],
+  {title:&#x27;All reminders&#x27;,sum:`${open} open`,rowCls:r=&gt;r.done?&#x27;done&#x27;:&#x27;&#x27;,empty:&#x27;Add things to remember: vaccination dates, rent due, harvest, payments.&#x27;})};
+R.dashboard=()=&gt;{const ym=st.dmonth,s=monthStats(ym);
+ $(&#x27;dtitle&#x27;).textContent=ym===&#x27;all&#x27;?&#x27;All time&#x27;:fym(ym);
+ const P=people(),toR=P.reduce((a,p)=&gt;a+Math.max(0,p.net),0),toP=P.reduce((a,p)=&gt;a+Math.max(0,-p.net),0),bo=buyersOwe(),wl=activeW().reduce((a,w)=&gt;a+Math.max(0,num(w.salary)-wagePaid(w.id,ymNow())),0);
+ const act=S.cattle.filter(r=&gt;![&#x27;Sold&#x27;,&#x27;Died&#x27;].includes(r.status));
+ const dl=(rows,tot)=&gt;`&lt;dl&gt;${rows.map(([a,b,c])=&gt;`&lt;dt&gt;${esc(a)}&lt;/dt&gt;&lt;dd class=&quot;${c||&#x27;&#x27;}&quot;&gt;${esc(b)}&lt;/dd&gt;`).join(&#x27;&#x27;)}${tot?`&lt;dt class=&quot;tot&quot;&gt;${esc(tot[0])}&lt;/dt&gt;&lt;dd class=&quot;tot ${sign(tot[1])}&quot;&gt;${esc(rs(tot[1]))}&lt;/dd&gt;`:&#x27;&#x27;}&lt;/dl&gt;`;
+ // chart: last 6 months ending at selected (or current)
+ const end=ym===&#x27;all&#x27;?ymNow():ym;const ms=[5,4,3,2,1,0].map(k=&gt;prevYm(end,k));const data=ms.map(m=&gt;{const x=monthStats(m);return{m,c:x.cattleNet,k:x.cropNet}});
+ const mx=Math.max(1,...data.flatMap(d=&gt;[Math.abs(d.c),Math.abs(d.k)]));const hasNeg=data.some(d=&gt;d.c&lt;0||d.k&lt;0);const o=hasNeg?50:0,sc=hasNeg?50:100;
+ const bar=(v,col)=&gt;{const w=Math.abs(v)/mx*sc;return `&lt;div class=&quot;tr&quot;&gt;${hasNeg?&#x27;&lt;span class=&quot;ax&quot; style=&quot;left:50%&quot;&gt;&lt;/span&gt;&#x27;:&#x27;&#x27;}&lt;i style=&quot;left:${v&lt;0?o-w:o}%;width:${Math.max(w,v?0.8:0)}%;background:${v&lt;0?&#x27;var(--red)&#x27;:col}&quot;&gt;&lt;/i&gt;&lt;/div&gt;`};
+ const chart=`&lt;div class=&quot;chart&quot;&gt;&lt;div class=&quot;key&quot;&gt;&lt;span&gt;&lt;b style=&quot;background:var(--green2)&quot;&gt;&lt;/b&gt;Cattle profit&lt;/span&gt;&lt;span&gt;&lt;b style=&quot;background:var(--wheat)&quot;&gt;&lt;/b&gt;Crop profit&lt;/span&gt;&lt;span&gt;&lt;b style=&quot;background:var(--red)&quot;&gt;&lt;/b&gt;Loss&lt;/span&gt;&lt;/div&gt;${data.map(d=&gt;`&lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;m&quot;&gt;${MN[+d.m.slice(5)-1]} ${d.m.slice(2,4)}&lt;/span&gt;&lt;div&gt;${bar(d.c,&#x27;var(--green2)&#x27;)}${bar(d.k,&#x27;var(--wheat)&#x27;)}&lt;div class=&quot;lb&quot;&gt;&lt;span&gt;${esc(rs(d.c))}&lt;/span&gt;&lt;span&gt;${esc(rs(d.k))}&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;`).join(&#x27;&#x27;)}&lt;/div&gt;`;
+ // upcoming
+ const t=today(),lim=addDays(t,14);const up=[];
+ S.notes.forEach(r=&gt;{if(!r.done&amp;&amp;r.date&amp;&amp;r.date&lt;=lim)up.push({d:r.date,txt:r.title+(r.cat&amp;&amp;r.cat!==&#x27;Reminder&#x27;?&#x27; · &#x27;+r.cat:&#x27;&#x27;)})});
+ P.forEach(p=&gt;{if(p.net&amp;&amp;p.due&amp;&amp;p.due&lt;=lim)up.push({d:p.due,txt:(p.net&gt;0?&#x27;Collect &#x27;+rs(p.net)+&#x27; from &#x27;:&#x27;Pay &#x27;+rs(-p.net)+&#x27; to &#x27;)+p.name})});
+ S.plots.forEach(p=&gt;{const left=rentTotal(p)-plotPaid(p.id);if(left&gt;0&amp;&amp;p.to&amp;&amp;p.to&lt;=addDays(t,30))up.push({d:p.to,txt:&#x27;Rent period ends for &#x27;+p.name+&#x27; · &#x27;+rs(left)+&#x27; rent unpaid&#x27;})});
+ activeW().forEach(w=&gt;{const d=num(w.salary)-wagePaid(w.id,ymNow());const end=ymNow()+&#x27;-&#x27;+pad(new Date(+t.slice(0,4),+t.slice(5,7),0).getDate());if(d&gt;0&amp;&amp;end&lt;=lim)up.push({d:end,txt:&#x27;Salary &#x27;+rs(d)+&#x27; left for &#x27;+w.name})});
+ up.sort((a,b)=&gt;a.d.localeCompare(b.d));
+ const upl=up.length?`&lt;ul class=&quot;list&quot;&gt;${up.slice(0,12).map(u=&gt;`&lt;li&gt;&lt;span class=&quot;d ${u.d&lt;t?&#x27;late&#x27;:&#x27;&#x27;}&quot;&gt;${esc(u.d&lt;t?&#x27;Late · &#x27;+fd(u.d):u.d===t?&#x27;Today&#x27;:fd(u.d))}&lt;/span&gt;&lt;span&gt;${esc(u.txt)}&lt;/span&gt;&lt;/li&gt;`).join(&#x27;&#x27;)}&lt;/ul&gt;`:&#x27;&lt;div class=&quot;empty&quot;&gt;Nothing due in the next two weeks.&lt;/div&gt;&#x27;;
+ const any=KEYS.some(k=&gt;S[k].length);
+ return `${any?&#x27;&#x27;:&#x27;&lt;div class=&quot;banner&quot;&gt;Start by adding your animals on the Cattle page and your rented plots on Land &amp;amp; crops. Totals here fill in as you add records.&lt;/div&gt;&#x27;}
+ &lt;div class=&quot;hero&quot;&gt;&lt;div&gt;&lt;p style=&quot;margin:0;color:var(--mute);font-weight:600&quot;&gt;Profit ${ym===&#x27;all&#x27;?&#x27;all time&#x27;:&#x27;this month&#x27;}&lt;/p&gt;&lt;div class=&quot;big ${sign(s.net)}&quot;&gt;${esc(rs(s.net))}&lt;/div&gt;
+ &lt;p style=&quot;margin:6px 0 0;color:var(--mute)&quot;&gt;Cattle ${esc(rs(s.cattleNet))} · Crops ${esc(rs(s.cropNet))}&lt;/p&gt;
+ &lt;div class=&quot;cards&quot;&gt;&lt;div class=&quot;card&quot;&gt;&lt;h3&gt;Cattle&lt;/h3&gt;${dl([[&#x27;Milk produced&#x27;,qty(s.litres)+&#x27; kg&#x27;],[&#x27;Milk sold&#x27;,qty(s.sold)+&#x27; kg&#x27;],[&#x27;Milk income&#x27;,rs(s.milkInc),&#x27;pos&#x27;],[&#x27;Animal sales&#x27;,rs(s.sale),&#x27;pos&#x27;],[&#x27;Feed&#x27;,rs(-s.feed),&#x27;neg&#x27;],[&#x27;Other expenses&#x27;,rs(-s.other),&#x27;neg&#x27;],[&#x27;Animals bought&#x27;,rs(-s.buy),&#x27;neg&#x27;],[&#x27;Worker salaries&#x27;,rs(-s.wC),&#x27;neg&#x27;]],[&#x27;Cattle profit&#x27;,s.cattleNet])}&lt;/div&gt;
+ &lt;div class=&quot;card&quot;&gt;&lt;h3&gt;Crops&lt;/h3&gt;${dl([[&#x27;Crop sales&#x27;,rs(s.cSale),&#x27;pos&#x27;],[&#x27;Crop costs&#x27;,rs(-(s.cCost-s.rent)),&#x27;neg&#x27;],[&#x27;Land rent paid&#x27;,rs(-s.rent),&#x27;neg&#x27;],[&#x27;Worker salaries&#x27;,rs(-s.wK),&#x27;neg&#x27;]],[&#x27;Crop profit&#x27;,s.cropNet])}&lt;/div&gt;
+ &lt;div class=&quot;card&quot;&gt;&lt;h3&gt;Money owed&lt;/h3&gt;${dl([[&#x27;People owe me&#x27;,rs(toR),&#x27;pos&#x27;],[&#x27;Milk buyers owe me&#x27;,rs(bo),&#x27;pos&#x27;],[&#x27;I have to pay people&#x27;,rs(toP),&#x27;neg&#x27;],[&#x27;Salaries left this month&#x27;,rs(-wl),&#x27;neg&#x27;]],[&#x27;Balance&#x27;,toR+bo-toP-wl])}&lt;/div&gt;
+ &lt;div class=&quot;card&quot;&gt;&lt;h3&gt;My salary${ym===&#x27;all&#x27;?&#x27;&#x27;:&#x27; this month&#x27;}&lt;/h3&gt;${(()=&gt;{const I=S.salin.reduce((a,r)=&gt;inM(r.date,ym)?a+num(r.amount):a,0),O=S.salout.reduce((a,r)=&gt;inM(r.date,ym)?a+num(r.amount):a,0),pa=S.projects.filter(p=&gt;p.status!==&#x27;Finished&#x27;);return dl([[&#x27;Received&#x27;,rs(I),&#x27;pos&#x27;],[&#x27;Spent&#x27;,rs(-O),&#x27;neg&#x27;],[&#x27;Active projects&#x27;,String(pa.length)],[&#x27;Spent on them so far&#x27;,rs(S.projexp.reduce((a,r)=&gt;pa.some(p=&gt;p.id===r.project)?a+num(r.amount):a,0))]],[&#x27;Salary left&#x27;,I-O])})()}&lt;p class=&quot;note-sm&quot; style=&quot;margin:8px 0 0&quot;&gt;Kept apart from farm profit.&lt;/p&gt;&lt;/div&gt;
+ &lt;div class=&quot;card&quot;&gt;&lt;h3&gt;Farm now&lt;/h3&gt;${dl([[&#x27;Animals on farm&#x27;,String(act.length)],[&#x27;Milking&#x27;,String(act.filter(r=&gt;r.status===&#x27;Milking&#x27;).length)],[&#x27;Dry / pregnant&#x27;,String(act.filter(r=&gt;r.status===&#x27;Dry&#x27;||r.status===&#x27;Pregnant&#x27;).length)],[&#x27;Rented plots&#x27;,String(S.plots.length)],[&#x27;Acres rented&#x27;,qty(S.plots.reduce((a,r)=&gt;a+num(r.acres),0))],[&#x27;Crops growing&#x27;,String(S.crops.filter(c=&gt;c.status===&#x27;Sown&#x27;||c.status===&#x27;Growing&#x27;).length)],[&#x27;Workers&#x27;,String(activeW().length)]])}&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
+ &lt;div&gt;&lt;div class=&quot;blk&quot; style=&quot;margin-top:0&quot;&gt;&lt;div class=&quot;hd&quot;&gt;&lt;h3&gt;Profit by month&lt;/h3&gt;&lt;/div&gt;${chart}&lt;/div&gt;
+ &lt;div class=&quot;blk&quot;&gt;&lt;div class=&quot;hd&quot;&gt;&lt;h3&gt;Coming up&lt;/h3&gt;&lt;button type=&quot;button&quot; data-add=&quot;notes&quot;&gt;Add reminder&lt;/button&gt;&lt;/div&gt;${upl}&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;`};
+
+/* ---------- render ---------- */
+let rq=0;
+function render(){rq=0;const p=st.page;const o=p===&#x27;dashboard&#x27;?$(&#x27;dash&#x27;):$(&#x27;o-&#x27;+p);if(o)o.innerHTML=R[p]();if(ro)document.querySelectorAll(&#x27;.tick&#x27;).forEach(e=&gt;e.disabled=true)}
+const later=()=&gt;{if(!rq)rq=requestAnimationFrame(render)};
+function fillMonths(){const set=new Set([ymNow()]);for(let i=0;i&lt;24;i++)set.add(prevYm(ymNow(),i));
+ KEYS.forEach(k=&gt;S[k].forEach(r=&gt;{if(r.date)set.add(r.date.slice(0,7))}));
+ const list=[...set].sort().reverse();
+ const html=list.map(m=&gt;`&lt;option value=&quot;${m}&quot;&gt;${fym(m)}&lt;/option&gt;`).join(&#x27;&#x27;)+&#x27;&lt;option value=&quot;all&quot;&gt;All time&lt;/option&gt;&#x27;;
+ document.querySelectorAll(&#x27;.msel&#x27;).forEach(s=&gt;{if(s.dataset.h!==html){s.innerHTML=html;s.dataset.h=html}s.value=st.month});
+ const d=$(&#x27;dmonth&#x27;);if(d.dataset.h!==html){d.innerHTML=html;d.dataset.h=html}d.value=st.dmonth}
+const PAGES=[&#x27;dashboard&#x27;,&#x27;cattle&#x27;,&#x27;milk-feed&#x27;,&#x27;land-crops&#x27;,&#x27;workers&#x27;,&#x27;cash-flow&#x27;,&#x27;projects&#x27;,&#x27;salary&#x27;,&#x27;reminders&#x27;];
+function route(){const h=location.hash.slice(1);st.page=PAGES.includes(h)?h:&#x27;dashboard&#x27;;
+ PAGES.forEach(p=&gt;$(&#x27;p-&#x27;+p).classList.toggle(&#x27;on&#x27;,p===st.page));
+ document.querySelectorAll(&#x27;#nav a&#x27;).forEach(a=&gt;a.getAttribute(&#x27;href&#x27;)===&#x27;#&#x27;+st.page?a.setAttribute(&#x27;aria-current&#x27;,&#x27;page&#x27;):a.removeAttribute(&#x27;aria-current&#x27;));
+ fillMonths();render();snap()}
+addEventListener(&#x27;hashchange&#x27;,route);
+document.querySelectorAll(&#x27;.msel&#x27;).forEach(s=&gt;s.addEventListener(&#x27;change&#x27;,()=&gt;{st.month=s.value;fillMonths();render();snap()}));
+$(&#x27;dmonth&#x27;).addEventListener(&#x27;change&#x27;,e=&gt;{st.dmonth=e.target.value;render();snap()});
+PAGES.forEach(p=&gt;$(&#x27;q-&#x27;+p)?.addEventListener(&#x27;input&#x27;,later));
+
+/* ---------- storage: Google Sheet (via Apps Script) ----------
+   Each list is one tab. Column headers are the field labels above,
+   so changing a label later starts a new column. Links to other lists
+   keep a readable name column plus an &quot;... ID&quot; column. */
+let ro=false,busy=0,lastLoad=0;
+const banner=t=&gt;{$(&#x27;banner&#x27;).textContent=t||&#x27;&#x27;};
+const roMode=()=&gt;{ro=true;document.body.classList.add(&#x27;ro&#x27;);document.querySelectorAll(&#x27;.tick&#x27;).forEach(e=&gt;e.disabled=true)};
+const TAB={projects:&#x27;Projects&#x27;,projexp:&#x27;Project expenses&#x27;,salin:&#x27;Salary received&#x27;,salout:&#x27;Salary spending&#x27;,cattle:&#x27;Cattle&#x27;,buyers:&#x27;Milk buyers&#x27;,buyerpay:&#x27;Buyer payments&#x27;,feed:&#x27;Feed&#x27;,cexp:&#x27;Cattle expenses&#x27;,plots:&#x27;Rented land&#x27;,crops:&#x27;Crops&#x27;,cropmoney:&#x27;Land and crop money&#x27;,workers:&#x27;Workers&#x27;,wages:&#x27;Salary payments&#x27;,ledger:&#x27;Cash entries&#x27;,notes:&#x27;Reminders&#x27;};
+const MILK=&#x27;Milk&#x27;,SALES=&#x27;Milk sales&#x27;;
+const gs=(fn,...a)=&gt;new Promise((ok,no)=&gt;{const r=window.google?.script?.run;if(!r){no(new Error(&#x27;offline&#x27;));return}r.withSuccessHandler(ok).withFailureHandler(no)[fn](...a)});
+const stamp=()=&gt;{const d=new Date();return today()+&#x27; &#x27;+pad(d.getHours())+&#x27;:&#x27;+pad(d.getMinutes())+&#x27;:&#x27;+pad(d.getSeconds())};
+function toRow(k,id,o){const row={&#x27;ID&#x27;:id},fmt={};
+ T[k].fields.forEach(f=&gt;{const v=o[f.k];
+  if(f.t===&#x27;ref&#x27;){row[f.l]=v?refName(f.ref,v):&#x27;&#x27;;row[f.l+&#x27; ID&#x27;]=v||&#x27;&#x27;;fmt[f.l]=fmt[f.l+&#x27; ID&#x27;]=&#x27;text&#x27;}
+  else if(f.t===&#x27;sel&#x27;&amp;&amp;typeof f.o[0]===&#x27;object&#x27;){row[f.l]=show(k,f,o);row[f.l+&#x27; code&#x27;]=v||&#x27;&#x27;;fmt[f.l]=fmt[f.l+&#x27; code&#x27;]=&#x27;text&#x27;}
+  else{row[f.l]=v??&#x27;&#x27;;fmt[f.l]=f.t===&#x27;num&#x27;?&#x27;num&#x27;:f.t===&#x27;date&#x27;?&#x27;date&#x27;:f.t===&#x27;month&#x27;?&#x27;month&#x27;:f.t===&#x27;chk&#x27;?&#x27;chk&#x27;:&#x27;text&#x27;}});
+ row[&#x27;Added&#x27;]=o.at||&#x27;&#x27;;fmt[&#x27;Added&#x27;]=&#x27;text&#x27;;return{row,fmt}}
+function fromRow(k,r){const o={id:String(r[&#x27;ID&#x27;])};
+ T[k].fields.forEach(f=&gt;{let v=f.old?pick(r,f.l,f.old):r[f.l];
+  if(f.t===&#x27;ref&#x27;)v=String(r[f.l+&#x27; ID&#x27;]??&#x27;&#x27;);
+  else if(f.t===&#x27;sel&#x27;&amp;&amp;typeof f.o[0]===&#x27;object&#x27;)v=String(r[f.l+&#x27; code&#x27;]??&#x27;&#x27;);
+  else if(f.t===&#x27;num&#x27;)v=v===&#x27;&#x27;||v==null?&#x27;&#x27;:num(v);
+  else if(f.t===&#x27;date&#x27;)v=String(v??&#x27;&#x27;).slice(0,10);
+  else if(f.t===&#x27;month&#x27;)v=String(v??&#x27;&#x27;).slice(0,7);
+  else if(f.t===&#x27;chk&#x27;)v=v===true||String(v).toUpperCase()===&#x27;TRUE&#x27;;
+  else v=String(v??&#x27;&#x27;);o[f.k]=v});
+ o.at=String(r[&#x27;Added&#x27;]??&#x27;&#x27;);return o}
+const D=x=&gt;String(x??&#x27;&#x27;).slice(0,10);
+const pick=(r,a,b)=&gt;r[a]!==&#x27;&#x27;&amp;&amp;r[a]!=null?r[a]:r[b];
+function milkRows(id,o){
+ const m=Object.entries(o.yields||{}).map(([a,l],i)=&gt;({&#x27;ID&#x27;:id+&#x27;-&#x27;+i,&#x27;Record&#x27;:id,&#x27;Date&#x27;:o.date,&#x27;Time&#x27;:o.shift,&#x27;Animal&#x27;:refName(&#x27;cattle&#x27;,a),&#x27;Animal ID&#x27;:a,&#x27;Milk (kg)&#x27;:num(l),&#x27;Note&#x27;:i?&#x27;&#x27;:(o.note||&#x27;&#x27;),&#x27;Added&#x27;:o.at||&#x27;&#x27;}));
+ if(!m.length)m.push({&#x27;ID&#x27;:id+&#x27;-0&#x27;,&#x27;Record&#x27;:id,&#x27;Date&#x27;:o.date,&#x27;Time&#x27;:o.shift,&#x27;Animal&#x27;:&#x27;&#x27;,&#x27;Animal ID&#x27;:&#x27;&#x27;,&#x27;Milk (kg)&#x27;:0,&#x27;Note&#x27;:o.note||&#x27;&#x27;,&#x27;Added&#x27;:o.at||&#x27;&#x27;});
+ const s=Object.entries(o.sales||{}).map(([b,x],i)=&gt;({&#x27;ID&#x27;:id+&#x27;-s&#x27;+i,&#x27;Record&#x27;:id,&#x27;Date&#x27;:o.date,&#x27;Time&#x27;:o.shift,&#x27;Buyer&#x27;:refName(&#x27;buyers&#x27;,b),&#x27;Buyer ID&#x27;:b,&#x27;Milk (kg)&#x27;:num(x.l),&#x27;Rate (Rs per kg)&#x27;:num(x.r),&#x27;Amount (Rs)&#x27;:num(x.l)*num(x.r),&#x27;Added&#x27;:o.at||&#x27;&#x27;}));
+ const f={&#x27;ID&#x27;:&#x27;text&#x27;,&#x27;Record&#x27;:&#x27;text&#x27;,&#x27;Date&#x27;:&#x27;date&#x27;,&#x27;Time&#x27;:&#x27;text&#x27;,&#x27;Animal&#x27;:&#x27;text&#x27;,&#x27;Animal ID&#x27;:&#x27;text&#x27;,&#x27;Buyer&#x27;:&#x27;text&#x27;,&#x27;Buyer ID&#x27;:&#x27;text&#x27;,&#x27;Note&#x27;:&#x27;text&#x27;,&#x27;Added&#x27;:&#x27;text&#x27;};
+ return{m,s,f}}
+function milkFrom(mr,sr){const g={};const rec=r=&gt;g[r[&#x27;Record&#x27;]]||(g[r[&#x27;Record&#x27;]]={id:String(r[&#x27;Record&#x27;]),date:D(r[&#x27;Date&#x27;]),shift:String(r[&#x27;Time&#x27;]||&#x27;&#x27;),note:&#x27;&#x27;,yields:{},sales:{},at:String(r[&#x27;Added&#x27;]||&#x27;&#x27;)});
+ mr.forEach(r=&gt;{const o=rec(r);if(r[&#x27;Animal ID&#x27;])o.yields[r[&#x27;Animal ID&#x27;]]=num(pick(r,&#x27;Milk (kg)&#x27;,&#x27;Litres&#x27;));if(r[&#x27;Note&#x27;])o.note=String(r[&#x27;Note&#x27;])});
+ sr.forEach(r=&gt;{const o=rec(r);if(r[&#x27;Buyer ID&#x27;])o.sales[r[&#x27;Buyer ID&#x27;]]={l:num(pick(r,&#x27;Milk (kg)&#x27;,&#x27;Litres&#x27;)),r:num(pick(r,&#x27;Rate (Rs per kg)&#x27;,&#x27;Rate (Rs per litre)&#x27;))}});
+ return Object.values(g)}
+const fail=e=&gt;{const m=String(e?.message||e);if(/permission|access|denied|not have/i.test(m)){roMode();toast(&#x27;You can view this farm book but not change it.&#x27;)}else toast(&#x27;Could not save. Check your connection, then tap Refresh.&#x27;)};
+async function put(k,id,obj){if(ro){toast(&#x27;You can view this farm book but not change it.&#x27;);return}
+ const row={...obj,id};const i=S[k].findIndex(r=&gt;r.id===id);if(i&gt;=0)S[k][i]=row;else S[k].push(row);fillMonths();later();
+ busy++;try{if(k===&#x27;milkday&#x27;){const{m,s,f}=milkRows(id,obj);await gs(&#x27;replaceRecord&#x27;,MILK,id,m,f);await gs(&#x27;replaceRecord&#x27;,SALES,id,s,f)}
+  else{const{row:r,fmt}=toRow(k,id,obj);await gs(&#x27;saveRow&#x27;,TAB[k],r,fmt)}}catch(e){fail(e)}finally{busy--}}
+async function del(k,id){S[k]=S[k].filter(r=&gt;r.id!==id);later();busy++;
+ try{if(k===&#x27;milkday&#x27;){await gs(&#x27;deleteRecord&#x27;,MILK,id);await gs(&#x27;deleteRecord&#x27;,SALES,id)}else await gs(&#x27;deleteRow&#x27;,TAB[k],id)}catch(e){fail(e)}finally{busy--}}
+const newId=()=&gt;Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+async function load(quiet){if(busy)return;if(!quiet)banner(&#x27;Loading your farm book…&#x27;);
+ try{const res=await gs(&#x27;getAll&#x27;,[...Object.values(TAB),MILK,SALES]);if(busy)return;lastLoad=Date.now();
+  Object.entries(TAB).forEach(([k,t])=&gt;{S[k]=(res.data[t]||[]).filter(r=&gt;r[&#x27;ID&#x27;]!==&#x27;&#x27;).map(r=&gt;fromRow(k,r))});
+  S.milkday=milkFrom(res.data[MILK]||[],res.data[SALES]||[]);
+  if(res.url){$(&#x27;sheet&#x27;).href=res.url;$(&#x27;sheet&#x27;).hidden=false}
+  if(res.readOnly){roMode();banner(&#x27;You can view this farm book. Ask the owner to share the Google Sheet with you as Editor to add records.&#x27;)}else banner(&#x27;&#x27;);
+  fillMonths();later()}
+ catch(e){banner(String(e?.message||e)===&#x27;offline&#x27;?&#x27;This page has to be opened from its Google Apps Script link to load and save records.&#x27;:&#x27;Could not load your records. Check your connection, then tap Refresh.&#x27;)}}
+$(&#x27;refresh&#x27;).addEventListener(&#x27;click&#x27;,()=&gt;load());
+document.addEventListener(&#x27;visibilitychange&#x27;,()=&gt;{if(document.visibilityState===&#x27;visible&#x27;&amp;&amp;Date.now()-lastLoad&gt;30000&amp;&amp;!$(&#x27;dlg&#x27;).open)load(true)});
+
+/* ---------- form dialog ---------- */
+let cur=null;
+function field(f,v){const id=&#x27;f_&#x27;+f.k,cls=(f.full||f.t===&#x27;area&#x27;||f.t===&#x27;chk&#x27;)?&#x27; class=&quot;full&quot;&#x27;:&#x27;&#x27;;
+ if(f.t===&#x27;chk&#x27;)return `&lt;label${cls}&gt;&lt;span class=&quot;chk&quot;&gt;&lt;input type=&quot;checkbox&quot; id=&quot;${id}&quot; ${v?&#x27;checked&#x27;:&#x27;&#x27;}&gt; ${esc(f.l)}&lt;/span&gt;&lt;/label&gt;`;
+ let inp;
+ if(f.t===&#x27;area&#x27;)inp=`&lt;textarea id=&quot;${id}&quot;&gt;${esc(v)}&lt;/textarea&gt;`;
+ else if(f.t===&#x27;sel&#x27;)inp=`&lt;select id=&quot;${id}&quot;&gt;${f.o.map(o=&gt;`&lt;option value=&quot;${esc(optV(o))}&quot; ${optV(o)===v?&#x27;selected&#x27;:&#x27;&#x27;}&gt;${esc(optL(o))}&lt;/option&gt;`).join(&#x27;&#x27;)}&lt;/select&gt;`;
+ else if(f.t===&#x27;ref&#x27;){const rows=[...S[f.ref]].sort((a,b)=&gt;refName(f.ref,a.id).localeCompare(refName(f.ref,b.id),undefined,{numeric:true}));
+  inp=`&lt;select id=&quot;${id}&quot;&gt;${f.req?&#x27;&lt;option value=&quot;&quot;&gt;Choose…&lt;/option&gt;&#x27;:`&lt;option value=&quot;&quot;&gt;${esc(f.none)}&lt;/option&gt;`}${rows.map(r=&gt;`&lt;option value=&quot;${esc(r.id)}&quot; ${r.id===v?&#x27;selected&#x27;:&#x27;&#x27;}&gt;${esc(refName(f.ref,r.id))}&lt;/option&gt;`).join(&#x27;&#x27;)}&lt;/select&gt;`}
+ else{const ty=f.t===&#x27;num&#x27;?&#x27;text&quot; inputmode=&quot;decimal&quot; autocomplete=&quot;off&#x27;:f.t===&#x27;date&#x27;?&#x27;date&#x27;:f.t===&#x27;month&#x27;?&#x27;month&#x27;:&#x27;text&#x27;;
+  const dl=f.list?` list=&quot;dl_${f.k}&quot;`:&#x27;&#x27;;inp=`&lt;input id=&quot;${id}&quot; type=&quot;${ty}&quot; value=&quot;${esc(v)}&quot;${dl}${f.req?&#x27; required&#x27;:&#x27;&#x27;}&gt;`+(f.list?`&lt;datalist id=&quot;dl_${f.k}&quot;&gt;${[...new Set(S.ledger.map(r=&gt;r.person).filter(Boolean))].map(n=&gt;`&lt;option value=&quot;${esc(n)}&quot;&gt;`).join(&#x27;&#x27;)}&lt;/datalist&gt;`:&#x27;&#x27;)}
+ return `&lt;label${cls}&gt;${esc(f.l)}${f.req?&#x27; *&#x27;:&#x27;&#x27;}${inp}&lt;/label&gt;`}
+function defaults(k){const d={date:today()};
+ if(k===&#x27;milkday&#x27;)d.shift=new Date().getHours()&lt;13?&#x27;Morning&#x27;:&#x27;Evening&#x27;;
+ if(k===&#x27;buyers&#x27;||k===&#x27;workers&#x27;)delete d.date;
+ if(k===&#x27;workers&#x27;){d.status=&#x27;Working&#x27;;d.on=&#x27;Cattle&#x27;}
+ if(k===&#x27;wages&#x27;){d.month=ymNow();d.kind=&#x27;Salary&#x27;}
+ if(k===&#x27;crops&#x27;){d.year=new Date().getFullYear();d.status=&#x27;Sown&#x27;;d.season=[10,11,12,1,2,3].includes(new Date().getMonth()+1)?&#x27;Rabi (winter)&#x27;:&#x27;Kharif (summer)&#x27;}
+ if(k===&#x27;cattle&#x27;){d.status=&#x27;Milking&#x27;;d.kind=&#x27;Cow&#x27;;delete d.date}
+ if(k===&#x27;plots&#x27;||k===&#x27;notes&#x27;)delete d.date;
+ if(k===&#x27;notes&#x27;)d.cat=&#x27;Reminder&#x27;;
+ if(k===&#x27;projects&#x27;){d.start=today();d.status=&#x27;Active&#x27;;delete d.date}
+ if(k===&#x27;projexp&#x27;&amp;&amp;st.proj)d.project=st.proj;
+ if(k===&#x27;salin&#x27;){const l=[...S.salin].sort(byDate)[0];if(l){d.from=l.from;d.amount=l.amount}}
+ if(k===&#x27;salout&#x27;)d.cat=&#x27;Household / groceries&#x27;;
+ if(k===&#x27;ledger&#x27;)d.type=&#x27;give&#x27;;
+ if(k===&#x27;cropmoney&#x27;)d.kind=&#x27;Cost&#x27;;return d}
+function openForm(k,id,vals){const r=id?byId(k,id):null;const v=vals||(r?{...r}:defaults(k));cur={k,id:id||null};
+ const name=T[k].name;
+ $(&#x27;frm&#x27;).innerHTML=`&lt;h3&gt;${id?&#x27;Edit&#x27;:&#x27;Add&#x27;} ${esc(name.toLowerCase())}&lt;/h3&gt;${T[k].fields.map(f=&gt;field(f,v[f.k]??&#x27;&#x27;)).join(&#x27;&#x27;)}${k===&#x27;milkday&#x27;?milkPart(v):&#x27;&#x27;}
+ &lt;p class=&quot;full note-sm&quot; id=&quot;ferr&quot; role=&quot;alert&quot; style=&quot;margin:0&quot;&gt;&lt;/p&gt;
+ &lt;div class=&quot;btns&quot;&gt;&lt;button type=&quot;button&quot; id=&quot;fcancel&quot;&gt;Cancel&lt;/button&gt;${id?&#x27;&#x27;:&#x27;&lt;button type=&quot;button&quot; id=&quot;fmore&quot;&gt;Save and add another&lt;/button&gt;&#x27;}&lt;button type=&quot;submit&quot; class=&quot;pri&quot;&gt;Save&lt;/button&gt;&lt;/div&gt;`;
+ if(!$(&#x27;dlg&#x27;).open)$(&#x27;dlg&#x27;).showModal();$(&#x27;frm&#x27;).querySelector(&#x27;input,select,textarea&#x27;)?.focus();snap()}
+function readForm(){const o={};T[cur.k].fields.forEach(f=&gt;{const e=$(&#x27;f_&#x27;+f.k);if(!e)return;o[f.k]=f.t===&#x27;chk&#x27;?e.checked:f.t===&#x27;num&#x27;?parseIn(e.value):e.value.trim()});
+ if(cur.k===&#x27;milkday&#x27;){o.yields={};o.sales={};
+  document.querySelectorAll(&#x27;#frm [data-y]&#x27;).forEach(e=&gt;{const v=parseIn(e.value);if(v!==&#x27;&#x27;)o.yields[e.dataset.y]=v});
+  document.querySelectorAll(&#x27;#frm [data-sl]&#x27;).forEach(e=&gt;{const id=e.dataset.sl,r=$(&#x27;sr_&#x27;+id),l=parseIn(e.value);if(l!==&#x27;&#x27;)o.sales[id]={l,r:r?(parseIn(r.value)===&#x27;&#x27;?0:parseIn(r.value)):0}})}
+ return o}
+function milkPart(v){const y=v.yields||{},sa=v.sales||{};
+ const an=S.cattle.filter(c=&gt;(c.status===&#x27;Milking&#x27;&amp;&amp;![&#x27;Sold&#x27;,&#x27;Died&#x27;].includes(c.status))||y[c.id]!=null).sort((a,b)=&gt;String(a.name).localeCompare(b.name,undefined,{numeric:true}));
+ const lastRate=id=&gt;{const r=[...S.milkday].sort(byDate).find(r=&gt;r.sales?.[id]?.r);return r?r.sales[id].r:(byId(&#x27;buyers&#x27;,id)?.rate??&#x27;&#x27;)};
+ const bs=[...S.buyers].sort((a,b)=&gt;a.name.localeCompare(b.name));
+ return `&lt;div class=&quot;full&quot;&gt;&lt;h4 style=&quot;margin:6px 0&quot;&gt;Milk from each animal (kg)&lt;/h4&gt;${an.length?`&lt;div class=&quot;grid2&quot;&gt;${an.map(c=&gt;`&lt;label&gt;${esc(refName(&#x27;cattle&#x27;,c.id))}&lt;input type=&quot;text&quot; inputmode=&quot;decimal&quot; autocomplete=&quot;off&quot; id=&quot;y_${esc(c.id)}&quot; data-y=&quot;${esc(c.id)}&quot; value=&quot;${esc(y[c.id]??&#x27;&#x27;)}&quot;&gt;&lt;/label&gt;`).join(&#x27;&#x27;)}&lt;/div&gt;&lt;p class=&quot;note-sm&quot; style=&quot;margin:6px 0 0&quot;&gt;Total: &lt;b id=&quot;ytot&quot;&gt;${esc(qty(vals(y).reduce((a,x)=&gt;a+num(x),0)))}&lt;/b&gt; kg. Only animals marked Milking are listed.&lt;/p&gt;`:&#x27;&lt;p class=&quot;note-sm&quot;&gt;No animals are marked Milking. Set an animal’s status to Milking on the Cattle page.&lt;/p&gt;&#x27;}&lt;/div&gt;
+ &lt;div class=&quot;full&quot;&gt;&lt;h4 style=&quot;margin:6px 0&quot;&gt;Milk sold to buyers&lt;/h4&gt;${bs.length?bs.map(b=&gt;`&lt;div class=&quot;grid2&quot;&gt;&lt;label&gt;${esc(b.name)} (kg)&lt;input type=&quot;text&quot; inputmode=&quot;decimal&quot; autocomplete=&quot;off&quot; id=&quot;sl_${esc(b.id)}&quot; data-sl=&quot;${esc(b.id)}&quot; value=&quot;${esc(sa[b.id]?.l??&#x27;&#x27;)}&quot;&gt;&lt;/label&gt;&lt;label&gt;Rate (Rs per kg)&lt;input type=&quot;text&quot; inputmode=&quot;decimal&quot; autocomplete=&quot;off&quot; id=&quot;sr_${esc(b.id)}&quot; value=&quot;${esc(sa[b.id]?.r??lastRate(b.id))}&quot;&gt;&lt;/label&gt;&lt;/div&gt;`).join(&#x27;&#x27;):&#x27;&lt;p class=&quot;note-sm&quot;&gt;Add milk buyers on this page to record sales here.&lt;/p&gt;&#x27;}&lt;/div&gt;`}
+async function submit(more){const k=cur.k,o=readForm();
+ const miss=T[k].fields.filter(f=&gt;f.req&amp;&amp;(o[f.k]===&#x27;&#x27;||o[f.k]==null)).map(f=&gt;f.l);
+ const bad=T[k].fields.filter(f=&gt;f.t===&#x27;num&#x27;&amp;&amp;Number.isNaN(o[f.k])).map(f=&gt;f.l);
+ if(k===&#x27;milkday&#x27;){if([...vals(o.yields),...vals(o.sales).flatMap(x=&gt;[x.l,x.r])].some(Number.isNaN))bad.push(&#x27;milk amounts&#x27;)}
+ if(bad.length){$(&#x27;ferr&#x27;).textContent=&#x27;Please type a number (like 4,5 or 4.5) in: &#x27;+bad.join(&#x27;, &#x27;);$(&#x27;ferr&#x27;).className=&#x27;full neg&#x27;;return}
+ if(k===&#x27;milkday&#x27;&amp;&amp;!vals(o.yields).length&amp;&amp;!vals(o.sales).length)miss.push(&#x27;milk for at least one animal&#x27;);
+ if(miss.length){$(&#x27;ferr&#x27;).textContent=&#x27;Please fill in: &#x27;+miss.join(&#x27;, &#x27;);$(&#x27;ferr&#x27;).className=&#x27;full neg&#x27;;return}
+  const old=cur.id?byId(k,cur.id):null;o.at=old?.at||stamp();
+ const id=cur.id||newId();
+ if(k===&#x27;projects&#x27;&amp;&amp;!cur.id)st.proj=id;
+ if(more){const keep={};[&#x27;date&#x27;,&#x27;shift&#x27;,&#x27;item&#x27;,&#x27;cat&#x27;,&#x27;kind&#x27;,&#x27;crop&#x27;,&#x27;plot&#x27;,&#x27;buyer&#x27;,&#x27;person&#x27;,&#x27;type&#x27;,&#x27;month&#x27;].forEach(x=&gt;{if(x in o)keep[x]=o[x]});openForm(k,null,{...defaults(k),...keep});toast(&#x27;Saved&#x27;)}
+ else{$(&#x27;dlg&#x27;).close();cur=null;snap()}
+ put(k,id,o)}
+$(&#x27;frm&#x27;).addEventListener(&#x27;submit&#x27;,e=&gt;{e.preventDefault();submit(false)});
+$(&#x27;frm&#x27;).addEventListener(&#x27;click&#x27;,e=&gt;{if(e.target.id===&#x27;fcancel&#x27;){$(&#x27;dlg&#x27;).close();cur=null;snap()}if(e.target.id===&#x27;fmore&#x27;)submit(true)});
+$(&#x27;frm&#x27;).addEventListener(&#x27;input&#x27;,e=&gt;{if(e.target.dataset.y!=null&amp;&amp;$(&#x27;ytot&#x27;))$(&#x27;ytot&#x27;).textContent=qty([...document.querySelectorAll(&#x27;#frm [data-y]&#x27;)].reduce((a,x)=&gt;{const v=parseIn(x.value);return a+(typeof v===&#x27;number&#x27;&amp;&amp;!Number.isNaN(v)?v:0)},0));snap()});
+$(&#x27;dlg&#x27;).addEventListener(&#x27;close&#x27;,()=&gt;{cur=null;snap()});
+
+/* ---------- actions ---------- */
+let pend=null,undo=null,tt=0;
+function toast(msg,u){$(&#x27;toastt&#x27;).textContent=msg;undo=u||null;$(&#x27;undo&#x27;).style.display=u?&#x27;&#x27;:&#x27;none&#x27;;$(&#x27;toast&#x27;).classList.add(&#x27;on&#x27;);clearTimeout(tt);tt=setTimeout(()=&gt;$(&#x27;toast&#x27;).classList.remove(&#x27;on&#x27;),u?7000:3500)}
+$(&#x27;undo&#x27;).addEventListener(&#x27;click&#x27;,()=&gt;{if(undo){const u=undo;undo=null;u()}$(&#x27;toast&#x27;).classList.remove(&#x27;on&#x27;)});
+document.addEventListener(&#x27;click&#x27;,e=&gt;{const pj=e.target.closest(&#x27;[data-proj]&#x27;);if(pj){st.proj=pj.dataset.proj;render();return}
+ const pf=e.target.closest(&#x27;[data-pfin]&#x27;);if(pf){const r=byId(&#x27;projects&#x27;,pf.dataset.pfin);if(r){const fin=r.status!==&#x27;Finished&#x27;,b={...r,status:fin?&#x27;Finished&#x27;:&#x27;Active&#x27;,end:fin?(r.end||today()):&#x27;&#x27;};delete b.id;put(&#x27;projects&#x27;,r.id,b);toast(fin?&#x27;Project marked finished&#x27;:&#x27;Project reopened&#x27;)}return}
+ const b=e.target.closest(&#x27;[data-add],[data-edit],[data-del]&#x27;);if(!b)return;
+ if(b.dataset.add){const k=b.dataset.add;if(k===&#x27;crops&#x27;&amp;&amp;!S.plots.length){toast(&#x27;Add a rented plot first&#x27;);return}
+  if(k===&#x27;wages&#x27;&amp;&amp;!S.workers.length){toast(&#x27;Add a worker first&#x27;);return}if(k===&#x27;buyerpay&#x27;&amp;&amp;!S.buyers.length){toast(&#x27;Add a milk buyer first&#x27;);return}
+  let pre=null;try{pre=b.dataset.pre?JSON.parse(b.dataset.pre):null}catch(e){}openForm(k,null,pre?{...defaults(k),...pre}:null)}
+ else if(b.dataset.edit)openForm(b.dataset.edit,b.dataset.id);
+ else{const k=b.dataset.del,r=byId(k,b.dataset.id);if(!r)return;pend={k,r};
+  const n=k===&#x27;projects&#x27;?S.projexp.filter(x=&gt;x.project===r.id).length:0;
+  $(&#x27;askt&#x27;).textContent=T[k].name+&#x27;: &#x27;+T[k].fields.slice(0,3).map(f=&gt;show(k,f,r)).filter(Boolean).join(&#x27; · &#x27;)+(n?` — this also deletes its ${n} expense entr${n===1?&#x27;y&#x27;:&#x27;ies&#x27;}.`:&#x27;&#x27;);$(&#x27;ask&#x27;).showModal()}});
+$(&#x27;askno&#x27;).addEventListener(&#x27;click&#x27;,()=&gt;$(&#x27;ask&#x27;).close());
+$(&#x27;askf&#x27;).addEventListener(&#x27;submit&#x27;,e=&gt;{e.preventDefault();$(&#x27;ask&#x27;).close();if(!pend)return;const{k,r}=pend;pend=null;
+ const links=k===&#x27;plots&#x27;&amp;&amp;S.crops.some(c=&gt;c.plot===r.id)?&#x27; Its crops stay, without a plot.&#x27;:&#x27;&#x27;;
+ const kids=k===&#x27;projects&#x27;?S.projexp.filter(x=&gt;x.project===r.id):[];
+ (async()=&gt;{for(const x of kids)await del(&#x27;projexp&#x27;,x.id)})();
+ del(k,r.id);const body={...r};delete body.id;toast(&#x27;Deleted.&#x27;+links,async()=&gt;{await put(k,r.id,body);for(const x of kids){const b={...x};delete b.id;await put(&#x27;projexp&#x27;,x.id,b)}})});
+document.addEventListener(&#x27;change&#x27;,e=&gt;{if(e.target.classList.contains(&#x27;tick&#x27;)){const r=byId(&#x27;notes&#x27;,e.target.dataset.id);if(!r)return;const b={...r,done:e.target.checked};delete b.id;put(&#x27;notes&#x27;,r.id,b)}});
+
+function snap(){}
+route();load();
+}
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</textarea>
+</main>
+<script>
+{
+for(const b of document.querySelectorAll('[data-copy]'))b.addEventListener('click',async()=>{
+ const id=b.dataset.copy,t=document.getElementById(id),m=b.nextElementSibling;
+ try{await navigator.clipboard.writeText(t.value);m.textContent='Copied. Now paste it in.'}
+ catch(e){t.focus();t.select();m.textContent='Selected. Press Ctrl+C (or Cmd+C) to copy.'}
+});
+}
+</script>
+</body></html>
