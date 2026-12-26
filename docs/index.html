@@ -196,7 +196,7 @@ body.ro [data-add],body.ro [data-edit],body.ro [data-del]{display:none}
 </section>
 </main>
 
-<footer class="wrap note-sm" style="padding-block:0 28px">Farm book · version <span id="ver">2026-12-27</span></footer>
+<footer class="wrap note-sm" style="padding-block:0 28px">Farm book · version <span id="ver">2026-12-28</span></footer>
 
 <dialog id="dlg"><form id="frm" novalidate></form></dialog>
 <dialog id="conn"><form id="connf"><h3>Connect to your farm book</h3>
@@ -329,7 +329,7 @@ const optV=o=>typeof o==='object'?o.v:o, optL=o=>typeof o==='object'?o.l:o;
 const ledgerShort={give:'They owe me',take:'I owe them',recv:'Received',paid:'Paid'};
 const refName=(k,id)=>{const r=byId(k,id);if(!r)return'';
  if(k==='cattle')return (r.name||'')+(r.tag?' ('+r.tag+')':'');
- if(k==='plots'||k==='buyers'||k==='workers')return r.name;
+ if(k==='plots'||k==='buyers'||k==='workers'||k==='projects')return r.name;
  if(k==='crops')return r.crop+' · '+(refName('plots',r.plot)||'?')+(r.season?' · '+r.season.split(' ')[0]:'')+(r.year?' '+r.year:'');return''};
 const show=(k,f,r)=>{const v=r[f.k];if(f.t==='ref')return v?refName(f.ref,v):(f.none||'');if(f.t==='date')return fd(v);if(f.t==='month')return v?fym(v):'';if(f.t==='chk')return v?'Yes':'No';
  if(f.t==='sel'&&typeof f.o[0]==='object'){const o=f.o.find(o=>o.v===v);return o?o.l:''}return v??''};
