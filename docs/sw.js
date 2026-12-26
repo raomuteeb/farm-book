@@ -1,6 +1,6 @@
 // Farm book offline helper. Keeps the app's own files so it opens without internet.
 // Records are fetched from the Google Sheet each time; the page keeps its last copy itself.
-const V = 'farm-book-2026-12-26';
+const V = 'farm-book-2026-12-27';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

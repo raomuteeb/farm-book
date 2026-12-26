@@ -90,6 +90,9 @@ tr.done td{color:var(--mute);text-decoration:line-through}
 .card h3{font-size:24px;margin-bottom:8px}
 .card dl{margin:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}
 .card dt{color:var(--mute)}.card dd{margin:0;text-align:end;font-variant-numeric:tabular-nums;font-weight:600}
+.cbig{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;font-size:clamp(32px,5vw,42px);line-height:1.05}
+.cards.dash{margin-top:0}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:28px;margin-top:32px}
 .card .tot{border-top:2px solid var(--line);padding-top:6px;font-size:18px}
 .chart .row{display:grid;grid-template-columns:70px minmax(0,1fr);gap:10px;align-items:center;margin-bottom:10px}
 .chart .m{font-size:14px;color:var(--mute)}
@@ -193,7 +196,7 @@ body.ro [data-add],body.ro [data-edit],body.ro [data-del]{display:none}
 </section>
 </main>
 
-<footer class="wrap note-sm" style="padding-block:0 28px">Farm book · version <span id="ver">2026-12-26</span></footer>
+<footer class="wrap note-sm" style="padding-block:0 28px">Farm book · version <span id="ver">2026-12-27</span></footer>
 
 <dialog id="dlg"><form id="frm" novalidate></form></dialog>
 <dialog id="conn"><form id="connf"><h3>Connect to your farm book</h3>
@@ -292,6 +295,7 @@ workers:{name:'Worker',fields:[
 wages:{name:'Salary payment',fields:[
  {k:'date',l:'Date paid',t:'date',req:1},{k:'worker',l:'Worker',t:'ref',ref:'workers',req:1},
  {k:'month',l:'Salary for month',t:'month',req:1},{k:'kind',l:'Type',t:'sel',o:['Salary','Advance','Bonus']},
+ {k:'under',l:'Count under',t:'sel',o:['Cattle','Crops','Half cattle, half crops']},
  {k:'amount',l:'Amount (Rs)',t:'num',req:1},{k:'note',l:'Note',t:'text'}]},
 projects:{name:'Project',fields:[
  {k:'name',l:'Project name',t:'text',req:1,full:1},{k:'start',l:'Started on',t:'date'},
@@ -345,16 +349,19 @@ const rentYear=p=>num(p.acres)*num(p.rate);
 const rentYears=p=>{if(!p.from||!p.to)return 1;const[a,b]=[p.from,p.to].map(s=>s.split('-').map(Number));const m=(b[0]-a[0])*12+(b[1]-a[1])+(b[2]>=a[2]?1:0);return Math.max(1,m)/12};
 const rentTotal=p=>Math.round(rentYear(p)*rentYears(p));
 const wagePaid=(wid,ym)=>S.wages.reduce((a,r)=>r.worker===wid&&r.month===ym?a+num(r.amount):a,0);
+const UNDER=['Cattle','Crops','Half cattle, half crops'];
+const wageUnder=r=>r.under||({Cattle:'Cattle',Crops:'Crops'}[byId('workers',r.worker)?.on]||'Half cattle, half crops');
+const LANDCATS=['Land preparation / ploughing','Tubewell / boring','Boundary / repair'];
 const activeW=()=>S.workers.filter(w=>w.status!=='Left');
 function monthStats(ym){
  const s={litres:0,sold:0,milkInc:0,feed:0,other:0,buy:0,sale:0,cCost:0,cSale:0,rent:0,wC:0,wK:0};
  S.milkday.forEach(r=>{if(inM(r.date,ym)){s.litres+=mTotal(r);s.sold+=mSold(r);s.milkInc+=milkInc(r)}});
- S.wages.forEach(r=>{if(!inM(r.date,ym))return;const on=byId('workers',r.worker)?.on||'Both',a=num(r.amount);if(on==='Cattle')s.wC+=a;else if(on==='Crops')s.wK+=a;else{s.wC+=a/2;s.wK+=a/2}});
+ S.wages.forEach(r=>{if(!inM(r.date,ym))return;const on=wageUnder(r),a=num(r.amount);if(on==='Cattle')s.wC+=a;else if(on==='Crops')s.wK+=a;else{s.wC+=a/2;s.wK+=a/2}});
  S.feed.forEach(r=>{if(inM(r.date,ym))s.feed+=num(r.cost)});
  S.cexp.forEach(r=>{if(inM(r.date,ym))s.other+=num(r.amount)});
  S.cattle.forEach(r=>{if(r.pdate&&inM(r.pdate,ym))s.buy+=num(r.price);if(r.sdate&&inM(r.sdate,ym))s.sale+=num(r.sprice)});
  S.cropmoney.forEach(r=>{if(!inM(r.date,ym))return;if(r.kind==='Sale')s.cSale+=num(r.amount);else{s.cCost+=num(r.amount);if(r.cat==='Land rent')s.rent+=num(r.amount)}});
- s.cattleNet=s.milkInc+s.sale-s.feed-s.other-s.buy-s.wC;s.cropNet=s.cSale-s.cCost-s.wK;s.net=s.cattleNet+s.cropNet;return s}
+ s.cattleNet=s.milkInc+s.sale-s.feed-s.other-s.buy-s.wC;s.cropNet=s.cSale-s.cCost-s.wK;return s}
 function people(){const P={};
  S.ledger.forEach(r=>{const n=(r.person||'').trim();if(!n)return;const key=n.toLowerCase();const p=P[key]||(P[key]={name:n,give:0,take:0,recv:0,paid:0,due:''});
   p[r.type]=(p[r.type]||0)+num(r.amount);if(r.due&&(r.type==='give'||r.type==='take')&&(!p.due||r.due<p.due))p.due=r.due});
@@ -431,8 +438,8 @@ R.workers=()=>{const s=q('workers'),m=st.month,cm=m==='all'?ymNow():m;
  const due=w=>num(w.salary)-wagePaid(w.id,cm);
  return table('workers',ws,[['Name',r=>r.name],['Job',r=>r.job],['Works on',r=>r.on],['Salary',r=>rs(r.salary),'n'],['Paid for '+MN[+cm.slice(5)-1],r=>rs(wagePaid(r.id,cm)),'n'],['Left to pay',r=>r.status==='Left'?'':due(r)>0?rs(due(r)):due(r)<0?'Extra '+rs(-due(r)):'Paid','n',r=>due(r)>0&&r.status!=='Left'?'neg':''],['Phone',r=>r.phone],['Status',r=>`<span class="tag">${esc(r.status||'Working')}</span>`,'',null,1]],
   {title:'Workers',sum:`${activeW().length} working · salaries ${rs(bill)} a month · ${fym(cm)}: paid ${rs(paid)}, left ${rs(Math.max(0,bill-paid))}`,empty:'Add your workers with their monthly salary.',
-   extra:r=>`<button class="ghost" type="button" data-add="wages" data-pre="${esc(JSON.stringify({worker:r.id,month:cm,amount:Math.max(0,due(r))||''}))}">Pay</button>`})
- +table('wages',pays,[['Date',r=>fd(r.date)],['Worker',r=>refName('workers',r.worker)],['For',r=>r.month?fym(r.month):''],['Type',r=>r.kind],['Amount',r=>rs(r.amount),'n'],['Note',r=>r.note,'note']],
+   extra:r=>`<button class="ghost" type="button" data-add="wages" data-pre="${esc(JSON.stringify({worker:r.id,month:cm,amount:Math.max(0,due(r))||'',under:wageUnder({worker:r.id})}))}">Pay</button>`})
+ +table('wages',pays,[['Date',r=>fd(r.date)],['Worker',r=>refName('workers',r.worker)],['For',r=>r.month?fym(r.month):''],['Type',r=>r.kind],['Counted under',r=>wageUnder(r)],['Amount',r=>rs(r.amount),'n'],['Note',r=>r.note,'note']],
   {title:'Salary payments',sum:rs(pays.reduce((a,r)=>a+num(r.amount),0)),empty:'No salary paid in this period.'})};
 R.projects=()=>{const s=q('projects');
  const ps=[...S.projects].sort((a,b)=>(a.status==='Finished')-(b.status==='Finished')||String(b.start||'').localeCompare(String(a.start||''))||String(a.name).localeCompare(b.name));
@@ -473,16 +480,17 @@ R.reminders=()=>{const s=q('reminders');const rows=S.notes.filter(r=>match(r,'no
  const open=S.notes.filter(r=>!r.done).length;
  return table('notes',rows,[['',r=>`<input type="checkbox" class="tick" data-id="${esc(r.id)}" aria-label="Done" ${r.done?'checked':''} style="width:22px;height:22px;min-height:0">`,'',null,1],['Date',r=>fd(r.date),'',r=>!r.done&&r.date&&r.date<today()?'neg':''],['Title',r=>r.title],['Kind',r=>r.cat],['Details',r=>r.details,'note']],
   {title:'All reminders',sum:`${open} open`,rowCls:r=>r.done?'done':'',empty:'Add things to remember: vaccination dates, rent due, harvest, payments.'})};
-R.dashboard=()=>{const ym=st.dmonth,s=monthStats(ym);
+R.dashboard=()=>{const ym=st.dmonth,s=monthStats(ym),cm=ym==='all'?ymNow():ym;
  $('dtitle').textContent=ym==='all'?'All time':fym(ym);
- const P=people(),toR=P.reduce((a,p)=>a+Math.max(0,p.net),0),toP=P.reduce((a,p)=>a+Math.max(0,-p.net),0),bo=buyersOwe(),wl=activeW().reduce((a,w)=>a+Math.max(0,num(w.salary)-wagePaid(w.id,ymNow())),0);
+ const P=people(),toR=P.reduce((a,p)=>a+Math.max(0,p.net),0),toP=P.reduce((a,p)=>a+Math.max(0,-p.net),0),bo=buyersOwe();
  const act=S.cattle.filter(r=>!['Sold','Died'].includes(r.status));
- const dl=(rows,tot)=>`<dl>${rows.map(([a,b,c])=>`<dt>${esc(a)}</dt><dd class="${c||''}">${esc(b)}</dd>`).join('')}${tot?`<dt class="tot">${esc(tot[0])}</dt><dd class="tot ${sign(tot[1])}">${esc(rs(tot[1]))}</dd>`:''}</dl>`;
- // chart: last 6 months ending at selected (or current)
- const end=ym==='all'?ymNow():ym;const ms=[5,4,3,2,1,0].map(k=>prevYm(end,k));const data=ms.map(m=>{const x=monthStats(m);return{m,c:x.cattleNet,k:x.cropNet}});
- const mx=Math.max(1,...data.flatMap(d=>[Math.abs(d.c),Math.abs(d.k)]));const hasNeg=data.some(d=>d.c<0||d.k<0);const o=hasNeg?50:0,sc=hasNeg?50:100;
- const bar=(v,col)=>{const w=Math.abs(v)/mx*sc;return `<div class="tr">${hasNeg?'<span class="ax" style="left:50%"></span>':''}<i style="left:${v<0?o-w:o}%;width:${Math.max(w,v?0.8:0)}%;background:${v<0?'var(--red)':col}"></i></div>`};
- const chart=`<div class="chart"><div class="key"><span><b style="background:var(--green2)"></b>Cattle profit</span><span><b style="background:var(--wheat)"></b>Crop profit</span><span><b style="background:var(--red)"></b>Loss</span></div>${data.map(d=>`<div class="row"><span class="m">${MN[+d.m.slice(5)-1]} ${d.m.slice(2,4)}</span><div>${bar(d.c,'var(--green2)')}${bar(d.k,'var(--wheat)')}<div class="lb"><span>${esc(rs(d.c))}</span><span>${esc(rs(d.k))}</span></div></div></div>`).join('')}</div>`;
+ const dl=rows=>`<dl>${rows.map(([a,b,c])=>`<dt>${esc(a)}</dt><dd class="${c||''}">${esc(b)}</dd>`).join('')}</dl>`;
+ const card=(title,big,bigLabel,bigCls,rows,note)=>`<div class="card"><h3>${esc(title)}</h3>${big!=null?`<div class="cbig ${bigCls||''}">${esc(big)}</div><p class="note-sm" style="margin:0 0 10px">${esc(bigLabel)}</p>`:''}${dl(rows)}${note?`<p class="note-sm" style="margin:10px 0 0">${esc(note)}</p>`:''}</div>`;
+ const when=ym==='all'?'all time':'this month';
+ // each chart has its own scale
+ const end=cm,ms=[5,4,3,2,1,0].map(k=>prevYm(end,k));
+ const chart=(title,key,col)=>{const data=ms.map(m=>({m,v:monthStats(m)[key]}));const mx=Math.max(1,...data.map(d=>Math.abs(d.v)));const neg=data.some(d=>d.v<0),o=neg?50:0,sc=neg?50:100;
+  return `<div class="blk" style="margin-top:0"><div class="hd"><h3>${esc(title)}</h3></div><div class="chart">${data.map(d=>{const w=Math.abs(d.v)/mx*sc;return `<div class="row"><span class="m">${MN[+d.m.slice(5)-1]} ${d.m.slice(2,4)}</span><div><div class="tr">${neg?'<span class="ax" style="left:50%"></span>':''}<i style="left:${d.v<0?o-w:o}%;width:${Math.max(w,d.v?0.8:0)}%;background:${d.v<0?'var(--red)':col}"></i></div><div class="lb"><span class="${sign(d.v)}">${esc(rs(d.v))}</span></div></div></div>`}).join('')}</div></div>`};
  // upcoming
  const t=today(),lim=addDays(t,14);const up=[];
  S.notes.forEach(r=>{if(!r.done&&r.date&&r.date<=lim)up.push({d:r.date,txt:r.title+(r.cat&&r.cat!=='Reminder'?' · '+r.cat:'')})});
@@ -492,16 +500,25 @@ R.dashboard=()=>{const ym=st.dmonth,s=monthStats(ym);
  up.sort((a,b)=>a.d.localeCompare(b.d));
  const upl=up.length?`<ul class="list">${up.slice(0,12).map(u=>`<li><span class="d ${u.d<t?'late':''}">${esc(u.d<t?'Late · '+fd(u.d):u.d===t?'Today':fd(u.d))}</span><span>${esc(u.txt)}</span></li>`).join('')}</ul>`:'<div class="empty">Nothing due in the next two weeks.</div>';
  const any=KEYS.some(k=>S[k].length);
+ const landC=S.cropmoney.reduce((a,r)=>inM(r.date,ym)&&r.kind!=='Sale'&&LANDCATS.includes(r.cat)?a+num(r.amount):a,0);
+ const bill=activeW().reduce((a,w)=>a+num(w.salary),0),paidM=activeW().reduce((a,w)=>a+wagePaid(w.id,cm),0);
+ const pa=S.projects.filter(p=>p.status!=='Finished').map(p=>[p.name,rs(S.projexp.reduce((a,r)=>r.project===p.id?a+num(r.amount):a,0))]);
+ const I=S.salin.reduce((a,r)=>inM(r.date,ym)?a+num(r.amount):a,0),O=S.salout.reduce((a,r)=>inM(r.date,ym)?a+num(r.amount):a,0);
  return `${any?'':'<div class="banner">Start by adding your animals on the Cattle page and your rented plots on Land &amp; crops. Totals here fill in as you add records.</div>'}
- <div class="hero"><div><p style="margin:0;color:var(--mute);font-weight:600">Profit ${ym==='all'?'all time':'this month'}</p><div class="big ${sign(s.net)}">${esc(rs(s.net))}</div>
- <p style="margin:6px 0 0;color:var(--mute)">Cattle ${esc(rs(s.cattleNet))} · Crops ${esc(rs(s.cropNet))}</p>
- <div class="cards"><div class="card"><h3>Cattle</h3>${dl([['Milk produced',qty(s.litres)+' kg'],['Milk sold',qty(s.sold)+' kg'],['Milk income',rs(s.milkInc),'pos'],['Animal sales',rs(s.sale),'pos'],['Feed',rs(-s.feed),'neg'],['Other expenses',rs(-s.other),'neg'],['Animals bought',rs(-s.buy),'neg'],['Worker salaries',rs(-s.wC),'neg']],['Cattle profit',s.cattleNet])}</div>
- <div class="card"><h3>Crops</h3>${dl([['Crop sales',rs(s.cSale),'pos'],['Crop costs',rs(-(s.cCost-s.rent)),'neg'],['Land rent paid',rs(-s.rent),'neg'],['Worker salaries',rs(-s.wK),'neg']],['Crop profit',s.cropNet])}</div>
- <div class="card"><h3>Money owed</h3>${dl([['People owe me',rs(toR),'pos'],['Milk buyers owe me',rs(bo),'pos'],['I have to pay people',rs(toP),'neg'],['Salaries left this month',rs(-wl),'neg']],['Balance',toR+bo-toP-wl])}</div>
- <div class="card"><h3>My salary${ym==='all'?'':' this month'}</h3>${(()=>{const I=S.salin.reduce((a,r)=>inM(r.date,ym)?a+num(r.amount):a,0),O=S.salout.reduce((a,r)=>inM(r.date,ym)?a+num(r.amount):a,0),pa=S.projects.filter(p=>p.status!=='Finished');return dl([['Received',rs(I),'pos'],['Spent',rs(-O),'neg'],['Active projects',String(pa.length)],['Spent on them so far',rs(S.projexp.reduce((a,r)=>pa.some(p=>p.id===r.project)?a+num(r.amount):a,0))]],['Salary left',I-O])})()}<p class="note-sm" style="margin:8px 0 0">Kept apart from farm profit.</p></div>
- <div class="card"><h3>Farm now</h3>${dl([['Animals on farm',String(act.length)],['Milking',String(act.filter(r=>r.status==='Milking').length)],['Dry / pregnant',String(act.filter(r=>r.status==='Dry'||r.status==='Pregnant').length)],['Rented plots',String(S.plots.length)],['Acres rented',qty(S.plots.reduce((a,r)=>a+num(r.acres),0))],['Crops growing',String(S.crops.filter(c=>c.status==='Sown'||c.status==='Growing').length)],['Workers',String(activeW().length)]])}</div></div></div>
- <div><div class="blk" style="margin-top:0"><div class="hd"><h3>Profit by month</h3></div>${chart}</div>
- <div class="blk"><div class="hd"><h3>Coming up</h3><button type="button" data-add="notes">Add reminder</button></div>${upl}</div></div></div>`};
+ <p class="note-sm" style="margin:-8px 0 16px">Each section is counted on its own. Nothing here is added together.</p>
+ <div class="cards dash">
+ ${card('Cattle',rs(s.cattleNet),'Cattle profit '+when,sign(s.cattleNet),[['Milk produced',qty(s.litres)+' kg'],['Milk sold',qty(s.sold)+' kg'],['Milk income',rs(s.milkInc),'pos'],['Animal sales',rs(s.sale),'pos'],['Feed',rs(-s.feed),'neg'],['Other expenses',rs(-s.other),'neg'],['Animals bought',rs(-s.buy),'neg'],['Cattle workers’ salaries',rs(-s.wC),'neg']])}
+ ${card('Crops',rs(s.cropNet),'Crop profit '+when,sign(s.cropNet),[['Crop sales',rs(s.cSale),'pos'],['Seed, fertilizer, spray and other crop costs',rs(-(s.cCost-s.rent-landC)),'neg'],['Land rent paid',rs(-s.rent),'neg'],['Land costs (ploughing, tubewell, boundary)',rs(-landC),'neg'],['Crop workers’ salaries',rs(-s.wK),'neg']])}
+ ${card('People owe me',rs(toR),'Total to receive from people','pos',P.filter(p=>p.net>0).slice(0,5).map(p=>[p.name,rs(p.net)]),P.some(p=>p.net>0)?'':'Nobody owes you money.')}
+ ${card('I have to pay',rs(toP),'Total I owe people','neg',P.filter(p=>p.net<0).slice(0,5).map(p=>[p.name,rs(-p.net)]),P.some(p=>p.net<0)?'':'You don’t owe anyone.')}
+ ${card('Milk buyers owe me',rs(bo),'Unpaid milk, all time','pos',S.buyers.map(b=>[b.name,buyerStats(b.id,'all').bal]).filter(x=>x[1]>0).map(([n,v])=>[n,rs(v)]))}
+ ${card('Workers',rs(Math.max(0,bill-paidM)),'Salary left to pay for '+fym(cm),Math.max(0,bill-paidM)?'neg':'',[['Monthly salaries',rs(bill)],['Paid for '+fym(cm),rs(paidM)],['Workers',String(activeW().length)]],'Paid salaries are already counted in Cattle or Crops, under whichever you chose.')}
+ ${card('Projects',String(pa.length),pa.length===1?'Active project':'Active projects','',pa,pa.length?'Each project’s total spent so far.':'No active projects.')}
+ ${card('My salary',rs(I-O),'Salary left '+when,sign(I-O),[['Received',rs(I),'pos'],['Spent',rs(-O),'neg']])}
+ ${card('Farm now',null,'','',[['Animals on farm',String(act.length)],['Milking',String(act.filter(r=>r.status==='Milking').length)],['Dry / pregnant',String(act.filter(r=>r.status==='Dry'||r.status==='Pregnant').length)],['Rented plots',String(S.plots.length)],['Acres rented',qty(S.plots.reduce((a,r)=>a+num(r.acres),0))],['Crops growing',String(S.crops.filter(c=>c.status==='Sown'||c.status==='Growing').length)]])}
+ </div>
+ <div class="dgrid">${chart('Cattle profit by month','cattleNet','var(--green2)')}${chart('Crop profit by month','cropNet','var(--wheat)')}
+ <div class="blk" style="margin-top:0"><div class="hd"><h3>Coming up</h3><button type="button" data-add="notes">Add reminder</button></div>${upl}</div></div>`};
 
 /* ---------- render ---------- */
 let rq=0;
@@ -648,7 +665,7 @@ function defaults(k){const d={date:today()};
  if(k==='salout')d.cat='Household / groceries';
  if(k==='ledger')d.type='give';
  if(k==='cropmoney')d.kind='Cost';return d}
-function openForm(k,id,vals){const r=id?byId(k,id):null;const v=vals||(r?{...r}:defaults(k));cur={k,id:id||null};
+function openForm(k,id,vals){const r=id?byId(k,id):null;const v=vals||(r?{...r}:defaults(k));if(k==='wages'&&!v.under&&v.worker)v.under=wageUnder(v);cur={k,id:id||null};
  const name=T[k].name;
  $('frm').innerHTML=`<h3>${id?'Edit':'Add'} ${esc(name.toLowerCase())}</h3>${T[k].fields.map(f=>field(f,v[f.k]??'')).join('')}${k==='milkday'?milkPart(v):''}
  <p class="full note-sm" id="ferr" role="alert" style="margin:0"></p>
@@ -680,6 +697,7 @@ async function submit(more){const k=cur.k,o=readForm();
  put(k,id,o)}
 $('frm').addEventListener('submit',e=>{e.preventDefault();submit(false)});
 $('frm').addEventListener('click',e=>{if(e.target.id==='fcancel'){$('dlg').close();cur=null;snap()}if(e.target.id==='fmore')submit(true)});
+$('frm').addEventListener('change',e=>{if(e.target.id==='f_worker'&&$('f_under'))$('f_under').value=wageUnder({worker:e.target.value})});
 $('frm').addEventListener('input',e=>{if(e.target.dataset.y!=null&&$('ytot'))$('ytot').textContent=qty([...document.querySelectorAll('#frm [data-y]')].reduce((a,x)=>{const v=parseIn(x.value);return a+(typeof v==='number'&&!Number.isNaN(v)?v:0)},0));snap()});
 $('dlg').addEventListener('close',()=>{cur=null;snap()});
 
