@@ -203,7 +203,7 @@ body.ro [data-add],body.ro [data-edit],body.ro [data-del]{display:none}
 </section>
 </main>
 
-<footer class="wrap note-sm" style="padding-block:0 28px">Farm book · version <span id="ver">2027-01-01</span></footer>
+<footer class="wrap note-sm" style="padding-block:0 28px">Farm book · version <span id="ver">2027-01-02</span></footer>
 
 <dialog id="dlg"><form id="frm" novalidate></form></dialog>
 <dialog id="conn"><form id="connf"><h3>Connect to your farm book</h3>
@@ -374,13 +374,15 @@ const UNDER=['Cattle','Crops','Half cattle, half crops'];
 const wageUnder=r=>r.under||({Cattle:'Cattle',Crops:'Crops'}[byId('workers',r.worker)?.on]||'Half cattle, half crops');
 const LANDCATS=['Land preparation / ploughing','Tubewell / boring','Boundary / repair'];
 const activeW=()=>S.workers.filter(w=>w.status!=='Left');
+// An animal bought or sold without a date counts in the month it was added to the app.
+const buyDay=r=>r.pdate||String(r.at||'').slice(0,10),sellDay=r=>r.sdate||String(r.at||'').slice(0,10);
 function monthStats(ym){
  const s={litres:0,sold:0,milkInc:0,feed:0,other:0,buy:0,sale:0,cCost:0,cSale:0,rent:0,wC:0,wK:0};
  S.milkday.forEach(r=>{if(inM(r.date,ym)){s.litres+=mTotal(r);s.sold+=mSold(r);s.milkInc+=milkInc(r)}});
  S.wages.forEach(r=>{if(!inM(r.date,ym))return;const on=wageUnder(r),a=num(r.amount);if(on==='Cattle')s.wC+=a;else if(on==='Crops')s.wK+=a;else{s.wC+=a/2;s.wK+=a/2}});
  S.feed.forEach(r=>{if(inM(r.date,ym))s.feed+=num(r.cost)});
  S.cexp.forEach(r=>{if(inM(r.date,ym))s.other+=num(r.amount)});
- S.cattle.forEach(r=>{if(r.pdate&&inM(r.pdate,ym))s.buy+=num(r.price);if(r.sdate&&inM(r.sdate,ym))s.sale+=num(r.sprice)});
+ S.cattle.forEach(r=>{if(num(r.price)&&inM(buyDay(r),ym))s.buy+=num(r.price);if(num(r.sprice)&&inM(sellDay(r),ym))s.sale+=num(r.sprice)});
  S.cropmoney.forEach(r=>{if(!inM(r.date,ym))return;if(r.kind==='Sale')s.cSale+=num(r.amount);else{s.cCost+=num(r.amount);if(r.cat==='Land rent')s.rent+=num(r.amount)}});
  s.cattleNet=s.milkInc+s.sale-s.feed-s.other-s.buy-s.wC;s.cropNet=s.cSale-s.cCost-s.wK;return s}
 function nimraStats(ym){const s={kg:0,sold:0,milkInc:0,sale:0,feed:0,other:0,buy:0,wages:0};
@@ -388,7 +390,7 @@ function nimraStats(ym){const s={kg:0,sold:0,milkInc:0,sale:0,feed:0,other:0,buy
  S.nwages.forEach(r=>{if(inM(r.date,ym))s.wages+=num(r.amount)});
  S.nfeed.forEach(r=>{if(inM(r.date,ym))s.feed+=num(r.cost)});
  S.ncexp.forEach(r=>{if(inM(r.date,ym))s.other+=num(r.amount)});
- S.ncattle.forEach(r=>{if(r.pdate&&inM(r.pdate,ym))s.buy+=num(r.price);if(r.sdate&&inM(r.sdate,ym))s.sale+=num(r.sprice)});
+ S.ncattle.forEach(r=>{if(num(r.price)&&inM(buyDay(r),ym))s.buy+=num(r.price);if(num(r.sprice)&&inM(sellDay(r),ym))s.sale+=num(r.sprice)});
  s.earn=s.milkInc+s.sale;s.spend=s.wages+s.feed+s.other+s.buy;s.net=s.earn-s.spend;return s}
 const activeNW=()=>S.nworkers.filter(w=>w.status!=='Left');
 function people(){const P={};
